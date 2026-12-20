@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   update-docs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     concurrency:
       group: generated-artifact-writes-${{ github.event.pull_request.number }}
       cancel-in-progress: false

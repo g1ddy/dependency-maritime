@@ -20,7 +20,7 @@ jobs:
   build-and-test:
     needs: cli-contract
     if: always() && (needs.cli-contract.result == 'success' || needs.cli-contract.result == 'skipped')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
 
