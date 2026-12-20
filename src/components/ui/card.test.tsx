@@ -54,9 +54,7 @@ describe('Card Component', () => {
     // but they all inherit from HTMLElement
     const ref = createRef<HTMLElement>()
 
-    const Comp = Component
-
-    render(<Comp ref={ref} data-testid={testId} />)
+    render(<Component ref={ref} data-testid={testId} />)
 
     expect(ref.current).toBeInstanceOf(expectedInstance)
     expect(ref.current).toBe(screen.getByTestId(testId))
