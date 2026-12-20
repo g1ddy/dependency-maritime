@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       cli-version: ${{ steps.version.outputs.cli-version }}
     steps:
@@ -46,7 +46,7 @@ jobs:
 
   published-consumer-smoke:
     needs: publish
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout the exact released action revision
         uses: actions/checkout@v4
