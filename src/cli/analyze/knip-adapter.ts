@@ -23,6 +23,8 @@ const execFileAsync = promisify(execFile);
 const CONVENTIONAL_KNIP_CONFIGS = [
     'knip.json',
     'knip.jsonc',
+    '.knip.json',
+    '.knip.jsonc',
     'knip.ts',
     'knip.js',
     'knip.mjs',

@@ -115,6 +115,13 @@ describe('knip-adapter', () => {
         expect(discovered.source).toBe('discovered');
         expect(discovered.configPath).toBeNull();
 
+        const dotDir = await fs.mkdtemp(path.join(os.tmpdir(), 'knip-dot-cfg-'));
+        tempDirs.push(dotDir);
+        await fs.writeFile(path.join(dotDir, '.knip.jsonc'), '{}');
+        const dotDiscovered = await resolveKnipConfig(undefined, ['src'], dotDir);
+        expect(dotDiscovered.source).toBe('discovered');
+        expect(dotDiscovered.configPath).toBeNull();
+
         await expect(resolveKnipConfig('missing-knip.json', ['src'], dir)).rejects.toThrow(ValidationError);
     });
 });
