@@ -8,7 +8,7 @@
   },
   "summary": {
     "unusedFiles": 0,
-    "unusedExports": 31,
+    "unusedExports": 32,
     "unusedTypes": 11,
     "unusedDependencies": 3,
     "unlistedDependencies": 2,
@@ -182,6 +182,12 @@
     {
       "file": "src/schema/complexity-metrics.ts",
       "symbol": "ComplexityMetricSchema",
+      "line": 10,
+      "col": 14
+    },
+    {
+      "file": "src/schema/complexity-metrics.ts",
+      "symbol": "HotspotCategorySchema",
       "line": 3,
       "col": 14
     },
@@ -250,7 +256,7 @@
     {
       "file": "src/schema/complexity-metrics.ts",
       "symbol": "ComplexityMetricsMap",
-      "line": 14,
+      "line": 26,
       "col": 13
     },
     {
@@ -415,7 +421,7 @@
     },
     "src/schema/complexity-metrics.ts": {
       "unusedFile": false,
-      "unusedExports": 1,
+      "unusedExports": 2,
       "unusedTypes": 1,
       "unlistedDependencies": 0,
       "unresolvedImports": 0

@@ -55,6 +55,24 @@ export const DeadCodeManifestSummarySchema = z.object({
   error: z.string().optional(),
 });
 
+export const MaintainabilityDimensionsSchema = z.object({
+  complexitySeverity: z.number().min(0),
+  locSeverity: z.number().min(0),
+  couplingSeverity: z.number().min(0),
+  deadCodeRatio: z.number().min(0).max(1).optional(),
+  architectureDebtCount: z.number().int().nonnegative().optional(),
+});
+
+export const MaintainabilitySummarySchema = z.object({
+  score: z.number().min(0).max(100),
+  dimensions: MaintainabilityDimensionsSchema,
+  counts: z.object({
+    activeHotspots: z.number().int().nonnegative(),
+    deletionCandidates: z.number().int().nonnegative(),
+    stabilityHubs: z.number().int().nonnegative(),
+  }),
+});
+
 export const ArtifactManifestSummarySchema = z.object({
   totalFiles: z.number().int().nonnegative(),
   healthScore: z.number(),
@@ -64,6 +82,7 @@ export const ArtifactManifestSummarySchema = z.object({
   changeImpact: ChangeImpactSummarySchema.optional(),
   architecture: ArchitectureSummarySchema.optional(),
   deadCode: DeadCodeManifestSummarySchema.optional(),
+  maintainability: MaintainabilitySummarySchema.optional(),
 });
 
 export const ArtifactManifestSchema = z.object({
@@ -75,6 +94,8 @@ export const ArtifactManifestSchema = z.object({
   summary: ArtifactManifestSummarySchema,
 });
 
+export type MaintainabilityDimensions = z.infer<typeof MaintainabilityDimensionsSchema>;
+export type MaintainabilitySummary = z.infer<typeof MaintainabilitySummarySchema>;
 export type DeadCodeManifestSummary = z.infer<typeof DeadCodeManifestSummarySchema>;
 export type ArtifactManifestArtifacts = z.infer<typeof ArtifactManifestArtifactsSchema>;
 export type ArtifactManifestSummary = z.infer<typeof ArtifactManifestSummarySchema>;

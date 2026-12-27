@@ -141,6 +141,35 @@ ${rows}
 `;
     }
 
+    let maintainabilitySection = '';
+    if (result.maintainability) {
+        const m = result.maintainability;
+        const d = m.dimensions;
+        const deadDim = d.deadCodeRatio !== undefined ? ` | **Dead-Code Ratio**: ${(d.deadCodeRatio * 100).toFixed(1)}%` : '';
+        const debtDim = d.architectureDebtCount !== undefined ? ` | **Architecture Debt**: ${d.architectureDebtCount}` : '';
+        const stabilityHubs = result.files
+            .filter(f => f.hotspotCategory === 'stability-hub')
+            .sort((a, b) => b.fanIn - a.fanIn || a.file.localeCompare(b.file))
+            .slice(0, 5);
+        const deletionCandidates = result.files
+            .filter(f => f.hotspotCategory === 'deletion-candidate')
+            .sort((a, b) => b.score - a.score || a.file.localeCompare(b.file))
+            .slice(0, 5);
+
+        const hubsList = stabilityHubs.length > 0
+            ? `\n\n**Architectural Stability Hubs (Low Complexity, High Fan-In):**\n${stabilityHubs.map(f => `- \`${escapeMarkdown(f.file)}\` (Fan-In: ${f.fanIn}, Complexity: ${f.complexity}, Centrality: ${f.centrality ?? 0})`).join('\n')}`
+            : '';
+        const deletionList = deletionCandidates.length > 0
+            ? `\n\n**Dead / Unused Complexity (Deletion Candidates Before Refactoring):**\n${deletionCandidates.map(f => `- \`${escapeMarkdown(f.file)}\` (Score: ${f.score}, Dead Findings: ${f.deadCodeFindings ?? 0}${f.isDeadFile ? ', Dead File' : ''})`).join('\n')}`
+            : '';
+
+        maintainabilitySection = `
+### 🧭 Maintainability Score: **${m.score.toFixed(1)} / 100**
+* **Raw Severity Dimensions**: Complexity Excess \`${d.complexitySeverity}\` | LOC Excess \`${d.locSeverity}\` | Coupling Excess \`${d.couplingSeverity}\`${deadDim}${debtDim}
+* **Hotspot Classification**: ${m.counts.activeHotspots} Active Hotspot(s) | ${m.counts.deletionCandidates} Deletion Candidate(s) | ${m.counts.stabilityHubs} Stability Hub(s)${hubsList}${deletionList}
+`;
+    }
+
     return `
 ## 🚨 Automated Complexity Report
 ${debtSection}${impactSection}${namespaceSection}${deadCodeSection}
@@ -153,7 +182,7 @@ ${debtSection}${impactSection}${namespaceSection}${deadCodeSection}
 *   **Total Graph Files**: ${totalFiles}
 *   **Measured Files**: ${measuredFiles}
 *   **Unmeasured Files**: ${unmeasuredFilesCount}
-
+${maintainabilitySection}
 ### 🔥 Top 10 High-Complexity Files (Compound Score)
 _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
 

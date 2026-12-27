@@ -1,4 +1,8 @@
 import type { FileMetric, AnalysisThresholds, AnalysisResult, DependencyCruiserModule, EslintFileComplexity } from './models';
+import type { HotspotCategory } from '../../schema/complexity-metrics';
+import type { MaintainabilitySummary } from '../../schema/manifest';
+import type { DeadCodeReport } from '../../schema/dead-code';
+import type { ArchitectureDebtAnalysis } from './architecture-debt';
 
 export function isSupportedTypeScriptFile(filepath: string): boolean {
     const lower = filepath.toLowerCase();
@@ -35,6 +39,188 @@ export function calculateHealthScore(files: FileMetric[], thresholds: AnalysisTh
     }
 
     return Math.max(0, Math.min(100, score));
+}
+
+export function calculateModulePageRank(
+    modules: DependencyCruiserModule[],
+    damping: number = 0.85,
+    iterations: number = 25
+): Record<string, number> {
+    const localModules = modules
+        .filter(m => !m.source.startsWith('node_modules/') && !m.source.startsWith('node:'))
+        .sort((a, b) => a.source.localeCompare(b.source));
+
+    const n = localModules.length;
+    if (n === 0) {
+        return {};
+    }
+
+    const indexBySource = new Map<string, number>();
+    for (let i = 0; i < n; i++) {
+        indexBySource.set(localModules[i].source, i);
+    }
+
+    const outEdges: number[][] = localModules.map(m => {
+        const targets = new Set<number>();
+        for (const dep of m.dependencies) {
+            const targetIdx = indexBySource.get(dep.resolved);
+            if (targetIdx !== undefined && targetIdx !== indexBySource.get(m.source)) {
+                targets.add(targetIdx);
+            }
+        }
+        return Array.from(targets);
+    });
+
+    let ranks = new Array<number>(n).fill(1 / n);
+    const base = (1 - damping) / n;
+
+    for (let iter = 0; iter < iterations; iter++) {
+        const next = new Array<number>(n).fill(base);
+        let danglingSum = 0;
+
+        for (let i = 0; i < n; i++) {
+            const targets = outEdges[i];
+            if (targets.length === 0) {
+                danglingSum += ranks[i];
+            } else {
+                const share = (damping * ranks[i]) / targets.length;
+                for (const target of targets) {
+                    next[target] += share;
+                }
+            }
+        }
+
+        if (danglingSum > 0) {
+            const danglingShare = (damping * danglingSum) / n;
+            for (let i = 0; i < n; i++) {
+                next[i] += danglingShare;
+            }
+        }
+
+        ranks = next;
+    }
+
+    const result: Record<string, number> = {};
+    for (let i = 0; i < n; i++) {
+        result[localModules[i].source] = Math.round(ranks[i] * 10000) / 10000;
+    }
+    return result;
+}
+
+export function calculateExcessSeverity(value: number, threshold: number): number {
+    if (threshold <= 0 || value <= threshold) {
+        return 0;
+    }
+    return Math.min(3, (value - threshold) / threshold);
+}
+
+export function classifyHotspot(
+    file: FileMetric,
+    thresholds: AnalysisThresholds,
+    medianCentrality: number
+): HotspotCategory {
+    if (file.isDeadFile) {
+        return 'deletion-candidate';
+    }
+    if ((file.deadCodeFindings ?? 0) > 0 && file.score >= 20) {
+        return 'deletion-candidate';
+    }
+    if ((file.score >= 20 || file.complexity > thresholds.complexity) && ((file.centrality ?? 0) >= medianCentrality || file.fanIn > 0)) {
+        return 'active-hotspot';
+    }
+    if (file.complexity <= thresholds.complexity && file.fanIn >= 5) {
+        return 'stability-hub';
+    }
+    return 'normal';
+}
+
+export interface MaintainabilityOptions {
+    deadCodeReport?: DeadCodeReport;
+    debtEvaluation?: ArchitectureDebtAnalysis;
+}
+
+export function calculateMaintainability(
+    files: FileMetric[],
+    thresholds: AnalysisThresholds,
+    options: MaintainabilityOptions = {}
+): MaintainabilitySummary {
+    const n = files.length;
+    if (n === 0) {
+        return {
+            score: 100,
+            dimensions: {
+                complexitySeverity: 0,
+                locSeverity: 0,
+                couplingSeverity: 0,
+            },
+            counts: {
+                activeHotspots: 0,
+                deletionCandidates: 0,
+                stabilityHubs: 0,
+            },
+        };
+    }
+
+    let sumComplexity = 0;
+    let sumLoc = 0;
+    let sumCoupling = 0;
+    let activeHotspots = 0;
+    let deletionCandidates = 0;
+    let stabilityHubs = 0;
+
+    for (const f of files) {
+        sumComplexity += calculateExcessSeverity(f.complexity, thresholds.complexity);
+        sumLoc += calculateExcessSeverity(f.loc, thresholds.loc);
+        sumCoupling += calculateExcessSeverity(f.fanOut, thresholds.fanOut);
+        if (f.hotspotCategory === 'active-hotspot') activeHotspots += 1;
+        else if (f.hotspotCategory === 'deletion-candidate') deletionCandidates += 1;
+        else if (f.hotspotCategory === 'stability-hub') stabilityHubs += 1;
+    }
+
+    const complexitySeverity = parseFloat((sumComplexity / n).toFixed(3));
+    const locSeverity = parseFloat((sumLoc / n).toFixed(3));
+    const couplingSeverity = parseFloat((sumCoupling / n).toFixed(3));
+
+    const weightedTerms: { weight: number; penalty: number }[] = [
+        { weight: 0.35, penalty: Math.min(100, complexitySeverity * 100) },
+        { weight: 0.25, penalty: Math.min(100, locSeverity * 100) },
+        { weight: 0.20, penalty: Math.min(100, couplingSeverity * 100) },
+    ];
+
+    let deadCodeRatio: number | undefined;
+    if (options.deadCodeReport && options.deadCodeReport.analyzer.status === 'measured') {
+        const dc = options.deadCodeReport.summary;
+        deadCodeRatio = parseFloat(Math.min(1, (dc.unusedFiles * 2 + dc.affectedFiles) / n).toFixed(3));
+        weightedTerms.push({ weight: 0.10, penalty: deadCodeRatio * 100 });
+    }
+
+    let architectureDebtCount: number | undefined;
+    if (options.debtEvaluation) {
+        architectureDebtCount = options.debtEvaluation.newViolationCount + options.debtEvaluation.existingDebtCount;
+        const effectiveDebt = options.debtEvaluation.newViolationCount * 2 + options.debtEvaluation.existingDebtCount;
+        const debtPenalty = Math.min(100, (effectiveDebt / n) * 100);
+        weightedTerms.push({ weight: 0.10, penalty: debtPenalty });
+    }
+
+    const totalWeight = weightedTerms.reduce((acc, term) => acc + term.weight, 0);
+    const weightedPenalty = weightedTerms.reduce((acc, term) => acc + (term.weight / totalWeight) * term.penalty, 0);
+    const score = parseFloat(Math.max(0, Math.min(100, 100 - weightedPenalty)).toFixed(1));
+
+    return {
+        score,
+        dimensions: {
+            complexitySeverity,
+            locSeverity,
+            couplingSeverity,
+            ...(deadCodeRatio !== undefined ? { deadCodeRatio } : {}),
+            ...(architectureDebtCount !== undefined ? { architectureDebtCount } : {}),
+        },
+        counts: {
+            activeHotspots,
+            deletionCandidates,
+            stabilityHubs,
+        },
+    };
 }
 
 export interface NamespaceMetric {
@@ -121,10 +307,15 @@ export function calculateMetrics(
     locMap: Record<string, number>,
     complexityMap: Record<string, EslintFileComplexity | number>,
     thresholds: AnalysisThresholds,
-    sourcePrefix: string | string[] = 'src'
+    sourcePrefix: string | string[] = 'src',
+    options: MaintainabilityOptions = {}
 ): AnalysisResult {
     const rawPrefixes = Array.isArray(sourcePrefix) ? sourcePrefix : [sourcePrefix];
     const normalizedPrefixes = rawPrefixes.map(p => (p === '.' ? '' : p.replace(/\/+$/, '')));
+    const centralityMap = calculateModulePageRank(modules);
+    const deadCodeCounts = options.deadCodeReport?.analyzer.status === 'measured'
+        ? options.deadCodeReport.perFileCounts
+        : undefined;
 
     const files: FileMetric[] = modules
         .filter(m => {
@@ -159,6 +350,10 @@ export function calculateMetrics(
             }
 
             const score = calculateScore(loc, complexity, fanOut, instability);
+            const dcEntry = deadCodeCounts?.[m.source];
+            const deadCodeFindings = dcEntry
+                ? (dcEntry.unusedFile ? 1 : 0) + dcEntry.unusedExports + dcEntry.unusedTypes + dcEntry.unlistedDependencies + dcEntry.unresolvedImports
+                : undefined;
 
             return {
                 file: m.source,
@@ -168,11 +363,24 @@ export function calculateMetrics(
                 instability: parseFloat(instability.toFixed(2)),
                 complexity,
                 score: parseFloat(score.toFixed(1)),
-                scanned
+                scanned,
+                centrality: centralityMap[m.source] ?? 0,
+                ...(dcEntry ? { isDeadFile: dcEntry.unusedFile } : {}),
+                ...(deadCodeFindings !== undefined ? { deadCodeFindings } : {}),
             };
         });
 
+    const sortedCentralities = files.map(f => f.centrality ?? 0).sort((a, b) => a - b);
+    const medianCentrality = sortedCentralities.length > 0
+        ? sortedCentralities[Math.floor(sortedCentralities.length / 2)]
+        : 0;
+
+    for (const file of files) {
+        file.hotspotCategory = classifyHotspot(file, thresholds, medianCentrality);
+    }
+
     const healthScore = calculateHealthScore(files, thresholds);
+    const maintainability = calculateMaintainability(files, thresholds, options);
 
     const unmeasuredFiles = files.filter(f => !f.scanned).map(f => f.file);
     const skippedCount = unmeasuredFiles.length;
@@ -191,6 +399,7 @@ export function calculateMetrics(
     return {
         files,
         healthScore: parseFloat(healthScore.toFixed(1)),
+        maintainability,
         topByScore,
         topByComplexity,
         skippedCount,

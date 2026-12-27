@@ -242,27 +242,6 @@ export async function runAnalyzeCommand(args: string[]): Promise<number> {
             workingDir
         });
 
-        console.log('   - Aggregating Metrics...');
-        const analysisResult = calculateMetrics(
-            graphResult.modules,
-            locMap,
-            complexityMap,
-            DEFAULT_THRESHOLDS,
-            normalizedSources
-        );
-        const namespaceMetrics = calculateNamespaceMetrics(graphResult.modules);
-
-        console.log(`   - Skipped / Unmeasured Source Files: ${analysisResult.skippedCount}`);
-        if (analysisResult.skippedCount > 0) {
-            console.warn(`⚠️ Warning: ${analysisResult.skippedCount} graph source file(s) were skipped or ignored by ESLint and could not be measured:`);
-            analysisResult.unmeasuredFiles.forEach(file => console.warn(`   - ${file}`));
-            if (values['fail-on-unmeasured']) {
-                throw new ValidationError(
-                    `Analysis failed because ${analysisResult.skippedCount} graph source file(s) were not scanned by ESLint (--fail-on-unmeasured).`
-                );
-            }
-        }
-
         let deadCodeReport: DeadCodeReport | undefined;
         let deadCodePolicy: DeadCodePolicyEvaluation | undefined;
         if (values['dead-code']) {
@@ -281,6 +260,31 @@ export async function runAnalyzeCommand(args: string[]): Promise<number> {
                 failOnUnlistedDeps: values['fail-on-unlisted-deps'],
                 workingDir
             });
+        }
+
+        console.log('   - Aggregating Metrics...');
+        const analysisResult = calculateMetrics(
+            graphResult.modules,
+            locMap,
+            complexityMap,
+            DEFAULT_THRESHOLDS,
+            normalizedSources,
+            {
+                deadCodeReport,
+                debtEvaluation: architecture.debtEvaluation
+            }
+        );
+        const namespaceMetrics = calculateNamespaceMetrics(graphResult.modules);
+
+        console.log(`   - Skipped / Unmeasured Source Files: ${analysisResult.skippedCount}`);
+        if (analysisResult.skippedCount > 0) {
+            console.warn(`⚠️ Warning: ${analysisResult.skippedCount} graph source file(s) were skipped or ignored by ESLint and could not be measured:`);
+            analysisResult.unmeasuredFiles.forEach(file => console.warn(`   - ${file}`));
+            if (values['fail-on-unmeasured']) {
+                throw new ValidationError(
+                    `Analysis failed because ${analysisResult.skippedCount} graph source file(s) were not scanned by ESLint (--fail-on-unmeasured).`
+                );
+            }
         }
 
         await writeAnalysisOutputs({

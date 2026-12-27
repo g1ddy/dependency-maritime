@@ -5,6 +5,8 @@
     "instability": 0.9,
     "fanIn": 1,
     "fanOut": 9,
+    "centrality": 0.0082,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/layout/Header.tsx": {
@@ -13,6 +15,8 @@
     "instability": 0.83,
     "fanIn": 1,
     "fanOut": 5,
+    "centrality": 0.0075,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/mode-toggle.tsx": {
@@ -21,6 +25,8 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
+    "centrality": 0.008,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/theme-context.tsx": {
@@ -29,6 +35,10 @@
     "instability": 0,
     "fanIn": 2,
     "fanOut": 0,
+    "centrality": 0.0159,
+    "deadCodeFindings": 1,
+    "isDeadFile": false,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/ui/button.tsx": {
@@ -37,6 +47,10 @@
     "instability": 0.13,
     "fanIn": 7,
     "fanOut": 1,
+    "centrality": 0.0174,
+    "deadCodeFindings": 2,
+    "isDeadFile": false,
+    "hotspotCategory": "stability-hub",
     "scanned": true
   },
   "src/lib/utils.ts": {
@@ -45,6 +59,8 @@
     "instability": 0,
     "fanIn": 16,
     "fanOut": 0,
+    "centrality": 0.1067,
+    "hotspotCategory": "stability-hub",
     "scanned": true
   },
   "src/components/ui/dropdown-menu.tsx": {
@@ -53,6 +69,10 @@
     "instability": 0.25,
     "fanIn": 3,
     "fanOut": 1,
+    "centrality": 0.0106,
+    "deadCodeFindings": 9,
+    "isDeadFile": false,
+    "hotspotCategory": "deletion-candidate",
     "scanned": true
   },
   "src/components/ui/sheet.tsx": {
@@ -61,6 +81,10 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
+    "centrality": 0.008,
+    "deadCodeFindings": 4,
+    "isDeadFile": false,
+    "hotspotCategory": "deletion-candidate",
     "scanned": true
   },
   "src/components/ui/tooltip.tsx": {
@@ -69,6 +93,8 @@
     "instability": 0.25,
     "fanIn": 3,
     "fanOut": 1,
+    "centrality": 0.01,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/relationships/index.tsx": {
@@ -77,6 +103,8 @@
     "instability": 0.8,
     "fanIn": 1,
     "fanOut": 4,
+    "centrality": 0.0075,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/relationships/components/RelationshipGraph.tsx": {
@@ -85,6 +113,8 @@
     "instability": 0.67,
     "fanIn": 1,
     "fanOut": 2,
+    "centrality": 0.0083,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/relationships/store.ts": {
@@ -93,6 +123,8 @@
     "instability": 0.2,
     "fanIn": 4,
     "fanOut": 1,
+    "centrality": 0.0164,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/relationships/types.ts": {
@@ -101,6 +133,8 @@
     "instability": 0,
     "fanIn": 5,
     "fanOut": 0,
+    "centrality": 0.0303,
+    "hotspotCategory": "stability-hub",
     "scanned": true
   },
   "src/features/relationships/components/RelationshipOverlay.tsx": {
@@ -109,6 +143,8 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
+    "centrality": 0.0083,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/relationships/components/DataSourceDialog.tsx": {
@@ -117,6 +153,10 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
+    "centrality": 0.0075,
+    "deadCodeFindings": 1,
+    "isDeadFile": false,
+    "hotspotCategory": "deletion-candidate",
     "scanned": true
   },
   "src/components/DataSourceDialog.tsx": {
@@ -125,6 +165,8 @@
     "instability": 0.67,
     "fanIn": 2,
     "fanOut": 4,
+    "centrality": 0.0105,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/FileUploadZone.tsx": {
@@ -133,6 +175,8 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
+    "centrality": 0.009,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/ui/dialog.tsx": {
@@ -141,6 +185,10 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
+    "centrality": 0.01,
+    "deadCodeFindings": 5,
+    "isDeadFile": false,
+    "hotspotCategory": "deletion-candidate",
     "scanned": true
   },
   "src/features/visualization/components/DataSourceDialog.tsx": {
@@ -149,6 +197,8 @@
     "instability": 0.8,
     "fanIn": 1,
     "fanOut": 4,
+    "centrality": 0.0075,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/types.ts": {
@@ -157,14 +207,22 @@
     "instability": 0,
     "fanIn": 8,
     "fanOut": 0,
+    "centrality": 0.0237,
+    "deadCodeFindings": 1,
+    "isDeadFile": false,
+    "hotspotCategory": "stability-hub",
     "scanned": true
   },
   "src/schema/complexity-metrics.ts": {
     "complexity": 1,
-    "loc": 15,
+    "loc": 27,
     "instability": 0,
-    "fanIn": 3,
+    "fanIn": 5,
     "fanOut": 0,
+    "centrality": 0.041,
+    "deadCodeFindings": 3,
+    "isDeadFile": false,
+    "hotspotCategory": "stability-hub",
     "scanned": true
   },
   "src/schema/dependency-cruiser.ts": {
@@ -173,6 +231,10 @@
     "instability": 0,
     "fanIn": 9,
     "fanOut": 0,
+    "centrality": 0.0267,
+    "deadCodeFindings": 6,
+    "isDeadFile": false,
+    "hotspotCategory": "stability-hub",
     "scanned": true
   },
   "src/features/visualization/components/DependencyGraph.tsx": {
@@ -181,6 +243,8 @@
     "instability": 0.86,
     "fanIn": 1,
     "fanOut": 6,
+    "centrality": 0.0075,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/store.ts": {
@@ -189,6 +253,8 @@
     "instability": 0.59,
     "fanIn": 7,
     "fanOut": 10,
+    "centrality": 0.0155,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/logic/filters.ts": {
@@ -197,6 +263,10 @@
     "instability": 0,
     "fanIn": 3,
     "fanOut": 0,
+    "centrality": 0.0111,
+    "deadCodeFindings": 1,
+    "isDeadFile": false,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/logic/graph-utils.ts": {
@@ -205,6 +275,8 @@
     "instability": 0,
     "fanIn": 2,
     "fanOut": 0,
+    "centrality": 0.0091,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/logic/layout.ts": {
@@ -213,6 +285,8 @@
     "instability": 0,
     "fanIn": 3,
     "fanOut": 0,
+    "centrality": 0.027,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/logic/layout-elk.ts": {
@@ -221,6 +295,8 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
+    "centrality": 0.0139,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/logic/layout.worker.ts": {
@@ -229,6 +305,8 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
+    "centrality": 0.0082,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/logic/metrics.ts": {
@@ -237,6 +315,10 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
+    "centrality": 0.0082,
+    "deadCodeFindings": 2,
+    "isDeadFile": false,
+    "hotspotCategory": "deletion-candidate",
     "scanned": true
   },
   "src/features/visualization/logic/transformer.ts": {
@@ -245,6 +327,8 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
+    "centrality": 0.0082,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/logic/uuid.ts": {
@@ -253,6 +337,8 @@
     "instability": 0,
     "fanIn": 1,
     "fanOut": 0,
+    "centrality": 0.0091,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/components/AppNode.tsx": {
@@ -261,6 +347,8 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
+    "centrality": 0.0078,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/components/styles.ts": {
@@ -269,6 +357,8 @@
     "instability": 0,
     "fanIn": 2,
     "fanOut": 0,
+    "centrality": 0.0112,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/components/GroupNode.tsx": {
@@ -277,6 +367,8 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
+    "centrality": 0.0078,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/components/GraphOverlay.tsx": {
@@ -285,6 +377,8 @@
     "instability": 0.92,
     "fanIn": 1,
     "fanOut": 11,
+    "centrality": 0.0075,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/ui/card.tsx": {
@@ -293,6 +387,8 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
+    "centrality": 0.0073,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/ui/label.tsx": {
@@ -301,6 +397,10 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
+    "centrality": 0.0084,
+    "deadCodeFindings": 1,
+    "isDeadFile": false,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/ui/separator.tsx": {
@@ -309,6 +409,10 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
+    "centrality": 0.0082,
+    "deadCodeFindings": 1,
+    "isDeadFile": false,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/ui/switch.tsx": {
@@ -317,6 +421,10 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
+    "centrality": 0.0084,
+    "deadCodeFindings": 1,
+    "isDeadFile": false,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/components/NodeInspectorPanel.tsx": {
@@ -325,6 +433,8 @@
     "instability": 0.88,
     "fanIn": 1,
     "fanOut": 7,
+    "centrality": 0.0075,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/ui/badge.tsx": {
@@ -333,6 +443,10 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
+    "centrality": 0.0076,
+    "deadCodeFindings": 2,
+    "isDeadFile": false,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/components/SettingsDialog.tsx": {
@@ -341,6 +455,8 @@
     "instability": 0.86,
     "fanIn": 1,
     "fanOut": 6,
+    "centrality": 0.0075,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/adapters.ts": {
@@ -349,14 +465,38 @@
     "instability": 0.33,
     "fanIn": 4,
     "fanOut": 2,
+    "centrality": 0.01,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/models.ts": {
     "complexity": 1,
-    "loc": 63,
-    "instability": 0,
+    "loc": 71,
+    "instability": 0.11,
     "fanIn": 16,
+    "fanOut": 2,
+    "centrality": 0.0637,
+    "hotspotCategory": "stability-hub",
+    "scanned": true
+  },
+  "src/schema/manifest.ts": {
+    "complexity": 1,
+    "loc": 103,
+    "instability": 0.17,
+    "fanIn": 5,
+    "fanOut": 1,
+    "centrality": 0.0394,
+    "hotspotCategory": "stability-hub",
+    "scanned": true
+  },
+  "src/schema/dead-code.ts": {
+    "complexity": 1,
+    "loc": 82,
+    "instability": 0,
+    "fanIn": 9,
     "fanOut": 0,
+    "centrality": 0.0557,
+    "hotspotCategory": "stability-hub",
     "scanned": true
   },
   "src/cli/analyze/architecture-analysis.ts": {
@@ -365,14 +505,20 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
+    "centrality": 0.0074,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/architecture-debt.ts": {
     "complexity": 24,
     "loc": 216,
-    "instability": 0.25,
-    "fanIn": 3,
+    "instability": 0.2,
+    "fanIn": 4,
     "fanOut": 1,
+    "centrality": 0.0135,
+    "deadCodeFindings": 2,
+    "isDeadFile": false,
+    "hotspotCategory": "deletion-candidate",
     "scanned": true
   },
   "src/cli/analyze/impact.ts": {
@@ -381,14 +527,18 @@
     "instability": 0.5,
     "fanIn": 2,
     "fanOut": 2,
+    "centrality": 0.0095,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/calculate-metrics.ts": {
     "complexity": 19,
-    "loc": 200,
-    "instability": 0.17,
+    "loc": 409,
+    "instability": 0.5,
     "fanIn": 5,
-    "fanOut": 1,
+    "fanOut": 5,
+    "centrality": 0.0142,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/dead-code-policy.ts": {
@@ -397,14 +547,10 @@
     "instability": 0.33,
     "fanIn": 4,
     "fanOut": 2,
-    "scanned": true
-  },
-  "src/schema/dead-code.ts": {
-    "complexity": 1,
-    "loc": 82,
-    "instability": 0,
-    "fanIn": 8,
-    "fanOut": 0,
+    "centrality": 0.0101,
+    "deadCodeFindings": 1,
+    "isDeadFile": false,
+    "hotspotCategory": "deletion-candidate",
     "scanned": true
   },
   "src/cli/analyze/environment.ts": {
@@ -413,6 +559,8 @@
     "instability": 0.25,
     "fanIn": 3,
     "fanOut": 1,
+    "centrality": 0.0092,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/graph-input.ts": {
@@ -421,6 +569,8 @@
     "instability": 0.8,
     "fanIn": 1,
     "fanOut": 4,
+    "centrality": 0.0074,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/knip-adapter.ts": {
@@ -429,30 +579,28 @@
     "instability": 0.5,
     "fanIn": 2,
     "fanOut": 2,
+    "centrality": 0.0077,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/output-manifest.ts": {
-    "complexity": 11,
-    "loc": 172,
+    "complexity": 12,
+    "loc": 179,
     "instability": 0.9,
     "fanIn": 1,
     "fanOut": 9,
-    "scanned": true
-  },
-  "src/schema/manifest.ts": {
-    "complexity": 1,
-    "loc": 82,
-    "instability": 0.25,
-    "fanIn": 3,
-    "fanOut": 1,
+    "centrality": 0.0074,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/render-markdown-report.ts": {
-    "complexity": 18,
-    "loc": 169,
+    "complexity": 23,
+    "loc": 198,
     "instability": 0.67,
     "fanIn": 2,
     "fanOut": 4,
+    "centrality": 0.0078,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/parse-eslint.ts": {
@@ -461,14 +609,18 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
+    "centrality": 0.0077,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/commands/analyze.ts": {
     "complexity": 23,
-    "loc": 310,
+    "loc": 314,
     "instability": 0.85,
     "fanIn": 2,
     "fanOut": 11,
+    "centrality": 0.0085,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/commands/graph.ts": {
@@ -477,6 +629,8 @@
     "instability": 0.67,
     "fanIn": 2,
     "fanOut": 4,
+    "centrality": 0.0085,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/graph/render-dot.ts": {
@@ -485,6 +639,8 @@
     "instability": 0.5,
     "fanIn": 2,
     "fanOut": 2,
+    "centrality": 0.0089,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/graph/presentation.ts": {
@@ -493,6 +649,8 @@
     "instability": 0,
     "fanIn": 1,
     "fanOut": 0,
+    "centrality": 0.0105,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/graph/render-graphviz.ts": {
@@ -501,6 +659,8 @@
     "instability": 0,
     "fanIn": 2,
     "fanOut": 0,
+    "centrality": 0.0089,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/cli/validate/validate.ts": {
@@ -509,6 +669,8 @@
     "instability": 0.63,
     "fanIn": 3,
     "fanOut": 5,
+    "centrality": 0.0125,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/commands/validate.ts": {
@@ -517,14 +679,18 @@
     "instability": 0.5,
     "fanIn": 2,
     "fanOut": 2,
+    "centrality": 0.0085,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/index.ts": {
     "complexity": 13,
-    "loc": 117,
+    "loc": 121,
     "instability": 1,
     "fanIn": 0,
     "fanOut": 18,
+    "centrality": 0.0067,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/cli/main.ts": {
@@ -533,6 +699,8 @@
     "instability": 1,
     "fanIn": 0,
     "fanOut": 4,
+    "centrality": 0.0067,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/theme-provider.tsx": {
@@ -541,6 +709,8 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
+    "centrality": 0.0082,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/ui/input.tsx": {
@@ -549,6 +719,8 @@
     "instability": 1,
     "fanIn": 0,
     "fanOut": 1,
+    "centrality": 0.0067,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/logic/layout-elk.bench.ts": {
@@ -557,6 +729,8 @@
     "instability": 1,
     "fanIn": 0,
     "fanOut": 1,
+    "centrality": 0.0067,
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/main.tsx": {
@@ -565,6 +739,8 @@
     "instability": 1,
     "fanIn": 0,
     "fanOut": 4,
+    "centrality": 0.0067,
+    "hotspotCategory": "normal",
     "scanned": true
   }
 }
