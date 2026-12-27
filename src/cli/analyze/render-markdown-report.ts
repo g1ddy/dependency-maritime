@@ -1,5 +1,7 @@
 import type { AnalysisResult, AnalysisThresholds, FileMetric } from './models';
 import type { NamespaceMetric } from './calculate-metrics';
+import type { DeadCodeReport } from '../../schema/dead-code';
+import type { DeadCodePolicyEvaluation } from './dead-code-policy';
 
 function escapeMarkdown(text: string): string {
     return text.replace(/_/g, '\\_').replace(/\*/g, '\\*');
@@ -21,13 +23,33 @@ export interface ImpactReportData {
     impactRatio: number;
 }
 
+function formatHotspotDeadStatus(file: string, deadCodeData?: DeadCodeReport): string {
+    if (!deadCodeData || deadCodeData.analyzer.status !== 'measured') {
+        return '';
+    }
+    const counts = deadCodeData.perFileCounts[file];
+    if (!counts) {
+        return ' Active |';
+    }
+    if (counts.unusedFile) {
+        return ' Dead File (delete candidate) |';
+    }
+    const parts: string[] = [];
+    if (counts.unusedExports > 0) parts.push(`${counts.unusedExports} unused export(s)`);
+    if (counts.unusedTypes > 0) parts.push(`${counts.unusedTypes} unused type(s)`);
+    if (counts.unresolvedImports > 0) parts.push(`${counts.unresolvedImports} unresolved`);
+    return parts.length > 0 ? ` ${parts.join(', ')} |` : ' Active |';
+}
+
 export function renderMarkdownReport(
     result: AnalysisResult,
     thresholds: AnalysisThresholds,
     date: Date = new Date(),
     debtData?: DebtReportData,
     impactData?: ImpactReportData,
-    namespaces?: NamespaceMetric[]
+    namespaces?: NamespaceMetric[],
+    deadCodeData?: DeadCodeReport,
+    deadCodePolicy?: DeadCodePolicyEvaluation
 ): string {
     const dateString = date.toISOString().split('T')[0];
 
@@ -36,8 +58,13 @@ export function renderMarkdownReport(
     const measuredFiles = result.files.filter(f => f.scanned).length;
     const unmeasuredFilesCount = result.skippedCount;
 
+    const showDeadStatus = Boolean(deadCodeData && deadCodeData.analyzer.status === 'measured');
+    const scoreTableHeader = showDeadStatus
+        ? '| File | Score | LOC | Complexity | Fan-Out | Instability | Status |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |'
+        : '| File | Score | LOC | Complexity | Fan-Out | Instability |\n| :--- | :--- | :--- | :--- | :--- | :--- |';
+
     const scoreTableRows = result.topByScore.map((f: FileMetric) =>
-        `| \`${escapeMarkdown(f.file)}\` | **${f.score}** | ${f.loc} | ${f.complexity} | ${f.fanOut} | ${f.instability} |`
+        `| \`${escapeMarkdown(f.file)}\` | **${f.score}** | ${f.loc} | ${f.complexity} | ${f.fanOut} | ${f.instability} |${formatHotspotDeadStatus(f.file, deadCodeData)}`
     ).join('\n');
 
     const complexityTableRows = result.topByComplexity.map((f: FileMetric) =>
@@ -88,9 +115,35 @@ ${rows}
 `;
     }
 
+    let deadCodeSection = '';
+    if (deadCodeData) {
+        const s = deadCodeData.summary;
+        const baselineLine = deadCodePolicy
+            ? `\n* **Baseline Delta**: ${deadCodePolicy.newCount} new, ${deadCodePolicy.existingCount} existing, ${deadCodePolicy.resolvedCount} resolved`
+            : '';
+        const topFiles = deadCodeData.unusedFiles.slice(0, 10).map(f => `- \`${escapeMarkdown(f)}\``).join('\n');
+        const topDeps = deadCodeData.unusedDependencies.slice(0, 10)
+            .map(d => `- \`${escapeMarkdown(d.name)}\` (${d.isDev ? 'devDependency' : 'dependency'} in \`${escapeMarkdown(d.packageFile)}\`)`)
+            .join('\n');
+        const topUnlisted = deadCodeData.unlistedDependencies.slice(0, 10)
+            .map(u => `- \`${escapeMarkdown(u.name)}\` in \`${escapeMarkdown(u.file)}\``)
+            .join('\n');
+        const topUnresolved = deadCodeData.unresolvedImports.slice(0, 10)
+            .map(u => `- \`${escapeMarkdown(u.specifier)}\` in \`${escapeMarkdown(u.file)}\``)
+            .join('\n');
+
+        deadCodeSection = `
+### 🧹 Dead Code & Dependency Hygiene (${deadCodeData.analyzer.name}${deadCodeData.analyzer.version ? ` v${deadCodeData.analyzer.version}` : ''})
+* **Status**: ${deadCodeData.analyzer.status} (config: ${deadCodeData.analyzer.configSource})${baselineLine}
+* **Unused Files**: ${s.unusedFiles} | **Unused Exports**: ${s.unusedExports} | **Unused Types**: ${s.unusedTypes}
+* **Unused Dependencies**: ${s.unusedDependencies} | **Unlisted Dependencies**: ${s.unlistedDependencies} | **Unresolved Imports**: ${s.unresolvedImports}
+* _Note: Dead-code findings are reviewable evidence rather than automatically safe deletions; dynamic imports, framework conventions, and test helpers may require explicit entry-point configuration._${topFiles ? `\n\n**Top Unused File Candidates:**\n${topFiles}` : ''}${topDeps ? `\n\n**Unused Dependencies:**\n${topDeps}` : ''}${topUnlisted ? `\n\n**Unlisted Dependencies:**\n${topUnlisted}` : ''}${topUnresolved ? `\n\n**Unresolved Imports:**\n${topUnresolved}` : ''}
+`;
+    }
+
     return `
 ## 🚨 Automated Complexity Report
-${debtSection}${impactSection}${namespaceSection}
+${debtSection}${impactSection}${namespaceSection}${deadCodeSection}
 
 **Last Updated:** ${dateString}
 
@@ -104,8 +157,7 @@ ${debtSection}${impactSection}${namespaceSection}
 ### 🔥 Top 10 High-Complexity Files (Compound Score)
 _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
 
-| File | Score | LOC | Complexity | Fan-Out | Instability |
-| :--- | :--- | :--- | :--- | :--- | :--- |
+${scoreTableHeader}
 ${scoreTableRows}
 
 ### 🧠 Top 10 Logic-Heavy Files (Cyclomatic Complexity)

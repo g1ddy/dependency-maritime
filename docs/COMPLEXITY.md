@@ -4,6 +4,7 @@ Dependency Maritime produces the repository's authoritative complexity and hotsp
 
 - [Current complexity and hotspot report](../.maritime/complexity-report.md)
 - [Current per-file metrics](../.maritime/complexity-metrics.json)
+- [Current dead-code & dependency-hygiene report](../.maritime/dead-code.json) *(when `--dead-code` is enabled)*
 - [Current dependency graph](../.maritime/dependency-graph.json)
 - [Artifact manifest](../.maritime/manifest.json)
 

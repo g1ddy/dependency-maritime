@@ -7,6 +7,9 @@ import { validateEslintEnvironment } from '../analyze/environment';
 import { resolveAnalysisGraph } from '../analyze/graph-input';
 import { evaluateArchitectureAnalysis } from '../analyze/architecture-analysis';
 import { writeAnalysisOutputs } from '../analyze/output-manifest';
+import { runKnipDeadCodeAnalysis } from '../analyze/knip-adapter';
+import { evaluateDeadCodePolicy, type DeadCodePolicyEvaluation } from '../analyze/dead-code-policy';
+import type { DeadCodeReport } from '../../schema/dead-code';
 import { ValidationError, type AnalysisThresholds } from '../analyze/models';
 
 const DEFAULT_THRESHOLDS: AnalysisThresholds = {
@@ -28,6 +31,13 @@ type AnalyzeValues = {
     'write-baseline'?: string;
     'fail-on-new-violations'?: boolean;
     base?: string;
+    'dead-code'?: boolean;
+    'knip-config'?: string;
+    'dead-code-baseline'?: string;
+    'write-dead-code-baseline'?: string;
+    'fail-on-new-dead-code'?: boolean;
+    'fail-on-unresolved-imports'?: boolean;
+    'fail-on-unlisted-deps'?: boolean;
     help?: boolean;
 };
 
@@ -49,6 +59,13 @@ function parseAnalyzeArgs(args: string[]): AnalyzeValues | number {
                 'write-baseline': { type: 'string' },
                 'fail-on-new-violations': { type: 'boolean', default: false },
                 base: { type: 'string' },
+                'dead-code': { type: 'boolean', default: false },
+                'knip-config': { type: 'string' },
+                'dead-code-baseline': { type: 'string' },
+                'write-dead-code-baseline': { type: 'string' },
+                'fail-on-new-dead-code': { type: 'boolean', default: false },
+                'fail-on-unresolved-imports': { type: 'boolean', default: false },
+                'fail-on-unlisted-deps': { type: 'boolean', default: false },
                 help: { type: 'boolean', short: 'h' }
             }
         }).values;
@@ -76,6 +93,13 @@ Options:
   --write-baseline <file>      Establish a baseline from current architecture violations
   --fail-on-new-violations     Fail analysis if new architecture violations are introduced relative to --baseline
   --base <revision>            Calculate PR change impact surface relative to Git base revision (e.g. main)
+  --dead-code                  Run Knip dead-code and dependency-hygiene analysis (.maritime/dead-code.json)
+  --knip-config <file>         Optional path to repository Knip configuration
+  --dead-code-baseline <file>  Path to existing dead-code baseline JSON
+  --write-dead-code-baseline <file>  Establish a baseline from current dead-code findings
+  --fail-on-new-dead-code      Fail analysis if new dead-code findings are introduced relative to --dead-code-baseline
+  --fail-on-unresolved-imports Fail analysis if Knip detects unresolved imports
+  --fail-on-unlisted-deps      Fail analysis if Knip detects unlisted dependencies
 
 Baseline modes:
   Establish: maritime analyze --source src --output .maritime --write-baseline .maritime/baseline.json
@@ -87,6 +111,7 @@ Baseline modes:
 Examples:
   maritime analyze --source app --output .maritime
   maritime analyze --source app --output .maritime --base origin/main
+  maritime analyze --source src --output .maritime --dead-code
 
 Exit Codes:
   0 - Successful analysis
@@ -102,6 +127,26 @@ function validateAnalyzeMode(values: AnalyzeValues): number | undefined {
     }
     if (values['fail-on-new-violations'] && !values.baseline) {
         console.error('Error: --fail-on-new-violations requires --baseline <file>.');
+        return 2;
+    }
+    if (values['write-dead-code-baseline'] && (values['dead-code-baseline'] || values['fail-on-new-dead-code'])) {
+        console.error('Error: --write-dead-code-baseline is an initialization mode and cannot be combined with --dead-code-baseline or --fail-on-new-dead-code.');
+        return 2;
+    }
+    if (values['fail-on-new-dead-code'] && !values['dead-code-baseline']) {
+        console.error('Error: --fail-on-new-dead-code requires --dead-code-baseline <file>.');
+        return 2;
+    }
+    const usesDeadCodePolicy = Boolean(
+        values['knip-config']
+        || values['dead-code-baseline']
+        || values['write-dead-code-baseline']
+        || values['fail-on-new-dead-code']
+        || values['fail-on-unresolved-imports']
+        || values['fail-on-unlisted-deps']
+    );
+    if (usesDeadCodePolicy && !values['dead-code']) {
+        console.error('Error: Dead-code configuration and policy flags require --dead-code.');
         return 2;
     }
     return undefined;
@@ -218,6 +263,26 @@ export async function runAnalyzeCommand(args: string[]): Promise<number> {
             }
         }
 
+        let deadCodeReport: DeadCodeReport | undefined;
+        let deadCodePolicy: DeadCodePolicyEvaluation | undefined;
+        if (values['dead-code']) {
+            console.log('   - Running Knip Dead-Code Analysis...');
+            deadCodeReport = await runKnipDeadCodeAnalysis({
+                cwd: workingDir,
+                sourceRoots: normalizedSources,
+                knipConfigPath: values['knip-config']
+            });
+            console.log(`   - Knip Config Source: ${deadCodeReport.analyzer.configSource} (status: ${deadCodeReport.analyzer.status})`);
+            deadCodePolicy = await evaluateDeadCodePolicy(deadCodeReport, {
+                baselinePath: values['dead-code-baseline'],
+                writeBaselinePath: values['write-dead-code-baseline'],
+                failOnNewDeadCode: values['fail-on-new-dead-code'],
+                failOnUnresolvedImports: values['fail-on-unresolved-imports'],
+                failOnUnlistedDeps: values['fail-on-unlisted-deps'],
+                workingDir
+            });
+        }
+
         await writeAnalysisOutputs({
             analysisResult,
             thresholds: DEFAULT_THRESHOLDS,
@@ -229,7 +294,9 @@ export async function runAnalyzeCommand(args: string[]): Promise<number> {
             workingDir,
             debtEvaluation: architecture.debtEvaluation,
             impactEvaluation: architecture.impactEvaluation,
-            namespaceMetrics
+            namespaceMetrics,
+            deadCodeReport,
+            deadCodePolicy
         });
 
         console.log('✅ Complexity Report Updated and Metrics Exported!');

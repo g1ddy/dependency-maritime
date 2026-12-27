@@ -1,19 +1,20 @@
 {
   "schemaVersion": "1.0.0",
   "toolVersion": "0.1.0-beta.5",
-  "generatedAt": "2026-12-20T20:44:32.472Z",
+  "generatedAt": "2026-12-27T21:23:25.721Z",
   "sourceRoots": [
     "src"
   ],
   "artifacts": {
     "graph": "dependency-graph.json",
     "metrics": "complexity-metrics.json",
-    "report": "complexity-report.md"
+    "report": "complexity-report.md",
+    "deadCode": "dead-code.json"
   },
   "summary": {
-    "totalFiles": 68,
-    "healthScore": 75,
-    "scannedCount": 68,
+    "totalFiles": 71,
+    "healthScore": 68,
+    "scannedCount": 71,
     "skippedCount": 0,
     "architecture": {
       "namespaces": [
@@ -26,9 +27,9 @@
         },
         {
           "folder": "src/cli",
-          "moduleCount": 20,
+          "moduleCount": 22,
           "afferentCoupling": 0,
-          "efferentCoupling": 3,
+          "efferentCoupling": 4,
           "instability": 1
         },
         {
@@ -61,12 +62,24 @@
         },
         {
           "folder": "src/schema",
-          "moduleCount": 3,
-          "afferentCoupling": 11,
+          "moduleCount": 4,
+          "afferentCoupling": 15,
           "efferentCoupling": 0,
           "instability": 0
         }
       ]
+    },
+    "deadCode": {
+      "status": "measured",
+      "analyzer": "knip",
+      "version": "6.59.0",
+      "configSource": "fallback",
+      "unusedFiles": 0,
+      "unusedExports": 31,
+      "unusedTypes": 11,
+      "unusedDependencies": 3,
+      "unlistedDependencies": 2,
+      "unresolvedImports": 0
     }
   }
 }
