@@ -239,5 +239,32 @@ describe('calculate-metrics', () => {
                 0.1
             )).toBe('normal');
         });
+
+        it('excludes unmeasured files from complexitySeverity denominator and keeps hygiene-only findings out of deletion-candidate', () => {
+            const withUnmeasured: FileMetric[] = [
+                { file: 'a.ts', loc: 100, complexity: 20, fanIn: 1, fanOut: 2, instability: 0.67, score: 55.4, scanned: true, hotspotCategory: 'active-hotspot' },
+                { file: 'b.ts', loc: 100, complexity: 0, fanIn: 1, fanOut: 2, instability: 0.67, score: 15.4, scanned: false, hotspotCategory: 'normal' }
+            ];
+            const summary = calculateMaintainability(withUnmeasured, thresholds);
+            expect(summary.dimensions.complexitySeverity).toBe(1);
+
+            const dc = createEmptyDeadCodeReport({ version: '6.59.0', status: 'measured', configSource: 'fallback' });
+            dc.perFileCounts['src/hot.ts'] = {
+                unusedFile: false,
+                unusedExports: 0,
+                unusedTypes: 0,
+                unlistedDependencies: 1,
+                unresolvedImports: 1,
+            };
+            const res = calculateMetrics(
+                [{ source: 'src/hot.ts', dependencies: [], dependents: ['src/caller.ts'] }],
+                { 'src/hot.ts': 250 },
+                { 'src/hot.ts': { complexity: 18, scanned: true } },
+                thresholds,
+                'src',
+                { deadCodeReport: dc }
+            );
+            expect(res.files[0].hotspotCategory).toBe('active-hotspot');
+        });
     });
 });

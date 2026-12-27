@@ -162,6 +162,7 @@ export function calculateMaintainability(
     }
 
     let sumComplexity = 0;
+    let scannedCount = 0;
     let sumLoc = 0;
     let sumCoupling = 0;
     let activeHotspots = 0;
@@ -169,7 +170,10 @@ export function calculateMaintainability(
     let stabilityHubs = 0;
 
     for (const f of files) {
-        sumComplexity += calculateExcessSeverity(f.complexity, thresholds.complexity);
+        if (f.scanned) {
+            sumComplexity += calculateExcessSeverity(f.complexity, thresholds.complexity);
+            scannedCount += 1;
+        }
         sumLoc += calculateExcessSeverity(f.loc, thresholds.loc);
         sumCoupling += calculateExcessSeverity(f.fanOut, thresholds.fanOut);
         if (f.hotspotCategory === 'active-hotspot') activeHotspots += 1;
@@ -177,7 +181,7 @@ export function calculateMaintainability(
         else if (f.hotspotCategory === 'stability-hub') stabilityHubs += 1;
     }
 
-    const complexitySeverity = parseFloat((sumComplexity / n).toFixed(3));
+    const complexitySeverity = scannedCount > 0 ? parseFloat((sumComplexity / scannedCount).toFixed(3)) : 0;
     const locSeverity = parseFloat((sumLoc / n).toFixed(3));
     const couplingSeverity = parseFloat((sumCoupling / n).toFixed(3));
 
@@ -352,7 +356,7 @@ export function calculateMetrics(
             const score = calculateScore(loc, complexity, fanOut, instability);
             const dcEntry = deadCodeCounts?.[m.source];
             const deadCodeFindings = dcEntry
-                ? (dcEntry.unusedFile ? 1 : 0) + dcEntry.unusedExports + dcEntry.unusedTypes + dcEntry.unlistedDependencies + dcEntry.unresolvedImports
+                ? (dcEntry.unusedFile ? 1 : 0) + dcEntry.unusedExports + dcEntry.unusedTypes
                 : undefined;
 
             return {
