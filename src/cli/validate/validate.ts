@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import { ArtifactManifestSchema, MANIFEST_SCHEMA_VERSION, type ArtifactManifest } from '../../schema/manifest';
 import { CruiseResultSchema } from '../../schema/dependency-cruiser';
 import { ComplexityMetricsMapSchema } from '../../schema/complexity-metrics';
+import { DeadCodeReportSchema } from '../../schema/dead-code';
 import { ValidationError } from '../analyze/models';
 
 export interface ValidateArtifactsOptions {
@@ -121,6 +122,42 @@ export async function validateArtifacts(options: ValidateArtifactsOptions = {}):
             if (!metricsParse.success) {
                 throw new ValidationError(`Invalid complexity metrics schema in ${declaredPath}:\n${metricsParse.error.message}`);
             }
+        }
+    }
+
+    if (manifest.artifacts.deadCode) {
+        const declaredDeadCode = manifest.artifacts.deadCode;
+        const resolvedDeadCode = path.resolve(artifactDir, declaredDeadCode);
+        const relDeadCode = path.relative(artifactDir, resolvedDeadCode);
+        if (relDeadCode.startsWith('..') || path.isAbsolute(relDeadCode)) {
+            throw new ValidationError(`Manifest artifact path for "deadCode" escapes the artifact directory: "${declaredDeadCode}"`);
+        }
+
+        try {
+            await fsPromises.access(resolvedDeadCode);
+        } catch {
+            throw new ValidationError(`Declared artifact file for "deadCode" not found: ${declaredDeadCode}`);
+        }
+
+        let deadCodeRaw: string;
+        try {
+            deadCodeRaw = await fsPromises.readFile(resolvedDeadCode, 'utf8');
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : String(err);
+            throw new ValidationError(`Failed to read deadCode file ${declaredDeadCode}: ${message}`);
+        }
+
+        let deadCodeJson: unknown;
+        try {
+            deadCodeJson = JSON.parse(deadCodeRaw);
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : String(err);
+            throw new ValidationError(`Invalid JSON in deadCode file ${declaredDeadCode}: ${message}`);
+        }
+
+        const deadCodeParse = DeadCodeReportSchema.safeParse(deadCodeJson);
+        if (!deadCodeParse.success) {
+            throw new ValidationError(`Invalid dead-code schema in ${declaredDeadCode}:\n${deadCodeParse.error.message}`);
         }
     }
 

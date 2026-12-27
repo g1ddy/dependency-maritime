@@ -2402,8 +2402,10 @@
         "src/cli/analyze/architecture-debt.ts",
         "src/cli/analyze/impact.ts",
         "src/cli/analyze/calculate-metrics.ts",
+        "src/cli/analyze/dead-code-policy.ts",
         "src/cli/analyze/environment.ts",
         "src/cli/analyze/graph-input.ts",
+        "src/cli/analyze/knip-adapter.ts",
         "src/cli/analyze/output-manifest.ts",
         "src/cli/analyze/render-markdown-report.ts",
         "src/cli/analyze/parse-eslint.ts",
@@ -2590,6 +2592,73 @@
       "orphan": false
     },
     {
+      "source": "src/cli/analyze/dead-code-policy.ts",
+      "valid": true,
+      "dependencies": [
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../../schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "./models",
+          "resolved": "src/cli/analyze/models.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        }
+      ],
+      "dependents": [
+        "src/cli/analyze/output-manifest.ts",
+        "src/cli/analyze/render-markdown-report.ts",
+        "src/cli/commands/analyze.ts",
+        "src/cli/index.ts"
+      ],
+      "orphan": false
+    },
+    {
+      "source": "src/schema/dead-code.ts",
+      "valid": true,
+      "dependencies": [],
+      "dependents": [
+        "src/cli/analyze/dead-code-policy.ts",
+        "src/cli/analyze/knip-adapter.ts",
+        "src/cli/analyze/output-manifest.ts",
+        "src/schema/manifest.ts",
+        "src/cli/analyze/render-markdown-report.ts",
+        "src/cli/commands/analyze.ts",
+        "src/cli/validate/validate.ts",
+        "src/cli/index.ts"
+      ],
+      "orphan": false
+    },
+    {
       "source": "src/cli/analyze/environment.ts",
       "valid": true,
       "dependencies": [
@@ -2708,9 +2777,76 @@
       "orphan": false
     },
     {
+      "source": "src/cli/analyze/knip-adapter.ts",
+      "valid": true,
+      "dependencies": [
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../../schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "./models",
+          "resolved": "src/cli/analyze/models.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        }
+      ],
+      "dependents": [
+        "src/cli/commands/analyze.ts",
+        "src/cli/index.ts"
+      ],
+      "orphan": false
+    },
+    {
       "source": "src/cli/analyze/output-manifest.ts",
       "valid": true,
       "dependencies": [
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../../schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
         {
           "circular": false,
           "coreModule": false,
@@ -2801,6 +2937,26 @@
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
+          "module": "./dead-code-policy",
+          "resolved": "src/cli/analyze/dead-code-policy.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
           "module": "./impact",
           "resolved": "src/cli/analyze/impact.ts",
           "valid": true,
@@ -2852,7 +3008,26 @@
     {
       "source": "src/schema/manifest.ts",
       "valid": true,
-      "dependencies": [],
+      "dependencies": [
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "./dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        }
+      ],
       "dependents": [
         "src/cli/analyze/output-manifest.ts",
         "src/cli/validate/validate.ts",
@@ -2878,8 +3053,48 @@
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
+          "module": "../../schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
           "module": "./calculate-metrics",
           "resolved": "src/cli/analyze/calculate-metrics.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "./dead-code-policy",
+          "resolved": "src/cli/analyze/dead-code-policy.ts",
           "valid": true,
           "preCompilationOnly": true,
           "matchesDoNotFollow": false
@@ -2952,6 +3167,26 @@
           "couldNotResolve": false,
           "dependencyTypes": [
             "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../../schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
             "import"
           ],
           "dynamic": false,
@@ -3012,6 +3247,24 @@
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
+          "module": "../analyze/dead-code-policy",
+          "resolved": "src/cli/analyze/dead-code-policy.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
           "module": "../analyze/environment",
           "resolved": "src/cli/analyze/environment.ts",
           "valid": true,
@@ -3032,6 +3285,24 @@
           "moduleSystem": "es6",
           "module": "../analyze/graph-input",
           "resolved": "src/cli/analyze/graph-input.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../analyze/knip-adapter",
+          "resolved": "src/cli/analyze/knip-adapter.ts",
           "valid": true,
           "preCompilationOnly": false,
           "matchesDoNotFollow": false
@@ -3282,6 +3553,24 @@
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
+          "module": "../../schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
           "module": "../../schema/dependency-cruiser",
           "resolved": "src/schema/dependency-cruiser.ts",
           "valid": true,
@@ -3395,6 +3684,24 @@
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
+          "module": "../schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "export"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
           "module": "../schema/manifest",
           "resolved": "src/schema/manifest.ts",
           "valid": true,
@@ -3449,8 +3756,63 @@
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
+          "module": "./analyze/dead-code-policy",
+          "resolved": "src/cli/analyze/dead-code-policy.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "export"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "./analyze/dead-code-policy",
+          "resolved": "src/cli/analyze/dead-code-policy.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "export"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
           "module": "./analyze/environment",
           "resolved": "src/cli/analyze/environment.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "export"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "./analyze/knip-adapter",
+          "resolved": "src/cli/analyze/knip-adapter.ts",
           "valid": true,
           "preCompilationOnly": false,
           "matchesDoNotFollow": false
@@ -3909,12 +4271,12 @@
     "error": 0,
     "ignore": 0,
     "info": 0,
-    "totalCruised": 70,
-    "totalDependenciesCruised": 170,
+    "totalCruised": 73,
+    "totalDependenciesCruised": 187,
     "violations": [],
     "warn": 0,
     "optionsUsed": {
-      "baseDir": "/home/runner/work/dependency-maritime/dependency-maritime",
+      "baseDir": "/home/antigravity/g1ddy/dependency-maritime",
       "combinedDependencies": false,
       "detectJSDocImports": false,
       "detectProcessBuiltinModuleCalls": false,
@@ -4027,8 +4389,8 @@
     "environment": {
       "version": "18.2.0",
       "nodeVersionSupported": "^22||^24||>=26",
-      "nodeVersionFound": "v22.13.0",
-      "osVersionFound": "x64 linux@7.0.0-1020-azure",
+      "nodeVersionFound": "v22.23.5",
+      "osVersionFound": "x64 linux@6.18.65",
       "transpilersFound": [
         {
           "name": "javascript",

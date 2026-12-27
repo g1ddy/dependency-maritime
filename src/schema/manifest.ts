@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DeadCodeAnalyzerStatusSchema, DeadCodeConfigSourceSchema } from './dead-code';
 
 export const MANIFEST_SCHEMA_VERSION = '1.0.0';
 
@@ -6,6 +7,7 @@ export const ArtifactManifestArtifactsSchema = z.object({
   graph: z.string().min(1),
   metrics: z.string().min(1),
   report: z.string().min(1),
+  deadCode: z.string().min(1).optional(),
 });
 
 export const ArchitectureDebtSummarySchema = z.object({
@@ -38,6 +40,21 @@ export const ArchitectureSummarySchema = z.object({
   namespaces: z.array(NamespaceMetricSchema).optional(),
 });
 
+export const DeadCodeManifestSummarySchema = z.object({
+  status: DeadCodeAnalyzerStatusSchema,
+  analyzer: z.string().min(1),
+  version: z.string().nullable(),
+  configSource: DeadCodeConfigSourceSchema.optional(),
+  unusedFiles: z.number().int().nonnegative(),
+  unusedExports: z.number().int().nonnegative(),
+  unusedTypes: z.number().int().nonnegative(),
+  unusedDependencies: z.number().int().nonnegative(),
+  unlistedDependencies: z.number().int().nonnegative(),
+  unresolvedImports: z.number().int().nonnegative(),
+  newFindingsCount: z.number().int().nonnegative().optional(),
+  error: z.string().optional(),
+});
+
 export const ArtifactManifestSummarySchema = z.object({
   totalFiles: z.number().int().nonnegative(),
   healthScore: z.number(),
@@ -46,6 +63,7 @@ export const ArtifactManifestSummarySchema = z.object({
   architectureDebt: ArchitectureDebtSummarySchema.optional(),
   changeImpact: ChangeImpactSummarySchema.optional(),
   architecture: ArchitectureSummarySchema.optional(),
+  deadCode: DeadCodeManifestSummarySchema.optional(),
 });
 
 export const ArtifactManifestSchema = z.object({
@@ -57,6 +75,7 @@ export const ArtifactManifestSchema = z.object({
   summary: ArtifactManifestSummarySchema,
 });
 
+export type DeadCodeManifestSummary = z.infer<typeof DeadCodeManifestSummarySchema>;
 export type ArtifactManifestArtifacts = z.infer<typeof ArtifactManifestArtifactsSchema>;
 export type ArtifactManifestSummary = z.infer<typeof ArtifactManifestSummarySchema>;
 export type ArtifactManifest = z.infer<typeof ArtifactManifestSchema>;

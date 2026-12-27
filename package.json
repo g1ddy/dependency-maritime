@@ -50,6 +50,7 @@
   },
   "dependencies": {
     "dependency-cruiser": "^18.2.0",
+    "knip": "^6.59.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {

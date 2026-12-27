@@ -30,6 +30,14 @@ inputs:
     description: 'Enforce strict measurement coverage (fails analysis if any implementation file is unmeasured).'
     required: false
     default: 'true'
+  dead-code:
+    description: 'Run Knip dead-code and dependency-hygiene analysis (.maritime/dead-code.json).'
+    required: false
+    default: 'true'
+  knip-config:
+    description: 'Optional path to custom Knip configuration file.'
+    required: false
+    default: ''
   upload-artifact:
     description: 'Whether to upload the generated .maritime artifact directory as a workflow artifact.'
     required: false
@@ -159,6 +167,8 @@ runs:
         INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
         INPUT_DEPCRUISE_CONFIG: ${{ inputs.depcruise-config }}
         INPUT_FAIL_ON_UNMEASURED: ${{ inputs.fail-on-unmeasured }}
+        INPUT_DEAD_CODE: ${{ inputs.dead-code }}
+        INPUT_KNIP_CONFIG: ${{ inputs.knip-config }}
       run: |
         ARGS=()
         ROOTS=$(echo "$INPUT_SOURCE_ROOTS" | tr ',\n' '  ')
@@ -168,6 +178,8 @@ runs:
         ARGS+=("--output" "$INPUT_OUTPUT_DIR")
         if [ -n "${INPUT_DEPCRUISE_CONFIG:-}" ]; then ARGS+=("--depcruise-config" "$INPUT_DEPCRUISE_CONFIG"); fi
         if [ "${INPUT_FAIL_ON_UNMEASURED:-false}" = "true" ]; then ARGS+=("--fail-on-unmeasured"); fi
+        if [ "${INPUT_DEAD_CODE:-false}" = "true" ]; then ARGS+=("--dead-code"); fi
+        if [ -n "${INPUT_KNIP_CONFIG:-}" ]; then ARGS+=("--knip-config" "$INPUT_KNIP_CONFIG"); fi
         echo "Executing: $MARITIME_BIN analyze ${ARGS[*]}"
         $MARITIME_BIN analyze "${ARGS[@]}"
 

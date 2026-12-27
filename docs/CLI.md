@@ -36,7 +36,7 @@ APIs introduced after Node 22.13 cannot become required behavior until Maritime 
 
 Node's stable Permission Model is executable capability documentation and defense in depth; it is not a sandbox for running malicious repository configuration. Packaged smoke tests exercise these minimum command capabilities:
 
-- `analyze` reads the selected project inputs plus its installed package/tooling tree, and receives write access only to the configured artifact directory. Repository-supplied analyzer or ESLint configuration may itself require additional capabilities.
+- `analyze` reads the selected project inputs plus its installed package/tooling tree, and receives write access only to the configured artifact directory. Repository-supplied analyzer or ESLint configuration may itself require additional capabilities. When `--dead-code` is enabled, `analyze` additionally requires `--allow-child-process` to invoke the Knip CLI.
 - `validate` reads the evidence directory and installed Maritime runtime metadata, with no file write access.
 - `graph` reads canonical evidence and installed Maritime runtime metadata, and writes only the requested output directory. DOT output needs no subprocess capability; SVG output additionally requires `--allow-child-process` so Maritime can invoke Graphviz `dot`.
 
@@ -71,6 +71,9 @@ maritime analyze --source src --output .maritime --write-baseline .maritime/base
 
 # Calculate PR change impact surface relative to Git base revision
 maritime analyze --source src --output .maritime --base origin/main
+
+# Include Knip dead-code and dependency-hygiene analysis (.maritime/dead-code.json)
+maritime analyze --source src --output .maritime --dead-code
 ```
 
 Graph generation supports repository-supplied dependency-cruiser configuration without assuming Dependency Maritime's own `src/`, `tsconfig.app.json`, or architectural rules.
@@ -92,6 +95,7 @@ The normal analysis output is a single self-contained artifact directory:
 ├── dependency-graph.json
 ├── complexity-metrics.json
 ├── complexity-report.md
+├── dead-code.json          # emitted when --dead-code is enabled
 └── manifest.json
 ```
 

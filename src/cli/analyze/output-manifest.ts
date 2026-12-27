@@ -1,3 +1,4 @@
+import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { renderMarkdownReport } from './render-markdown-report';
 import { getToolVersion, writeOutputFiles } from './adapters';
@@ -5,6 +6,8 @@ import { ValidationError, type AnalysisResult, type AnalysisThresholds } from '.
 import type { NamespaceMetric } from './calculate-metrics';
 import type { ArchitectureDebtAnalysis } from './architecture-debt';
 import type { ImpactAnalysisResult } from './impact';
+import type { DeadCodePolicyEvaluation } from './dead-code-policy';
+import type { DeadCodeReport } from '../../schema/dead-code';
 import { MANIFEST_SCHEMA_VERSION, type ArtifactManifest } from '../../schema/manifest';
 
 export interface WriteAnalysisOutputsOptions {
@@ -19,6 +22,9 @@ export interface WriteAnalysisOutputsOptions {
     debtEvaluation?: ArchitectureDebtAnalysis;
     impactEvaluation?: ImpactAnalysisResult;
     namespaceMetrics: NamespaceMetric[];
+    deadCodeReport?: DeadCodeReport;
+    deadCodePolicy?: DeadCodePolicyEvaluation;
+    targetDeadCodePath?: string;
 }
 
 function relativeArtifactPath(manifestDir: string, absolutePath: string, key: string): string {
@@ -41,7 +47,10 @@ export async function writeAnalysisOutputs(options: WriteAnalysisOutputsOptions)
         workingDir,
         debtEvaluation,
         impactEvaluation,
-        namespaceMetrics
+        namespaceMetrics,
+        deadCodeReport,
+        deadCodePolicy,
+        targetDeadCodePath
     } = options;
 
     console.log('   - Generating Outputs...');
@@ -73,7 +82,9 @@ export async function writeAnalysisOutputs(options: WriteAnalysisOutputsOptions)
             affectedFolderCount: impactEvaluation.affectedFolders.length,
             impactRatio: impactEvaluation.impactRatio
         } : undefined,
-        namespaceMetrics
+        namespaceMetrics,
+        deadCodeReport,
+        deadCodePolicy
     );
 
     const targetManifestPath = path.relative(workingDir, path.join(manifestDir, 'manifest.json')).replace(/\\/g, '/');
@@ -81,12 +92,27 @@ export async function writeAnalysisOutputs(options: WriteAnalysisOutputsOptions)
     const relMetrics = relativeArtifactPath(manifestDir, path.resolve(workingDir, targetMetricsPath), 'metrics');
     const relReport = relativeArtifactPath(manifestDir, path.resolve(workingDir, targetReportPath), 'report');
 
+    let relDeadCode: string | undefined;
+    if (deadCodeReport) {
+        const effectiveDeadCodePath = targetDeadCodePath
+            ? path.resolve(workingDir, targetDeadCodePath)
+            : path.join(manifestDir, 'dead-code.json');
+        relDeadCode = relativeArtifactPath(manifestDir, effectiveDeadCodePath, 'deadCode');
+        await fs.mkdir(path.dirname(effectiveDeadCodePath), { recursive: true });
+        await fs.writeFile(effectiveDeadCodePath, JSON.stringify(deadCodeReport, null, 2));
+    }
+
     const manifest: ArtifactManifest = {
         schemaVersion: MANIFEST_SCHEMA_VERSION,
         toolVersion: getToolVersion(),
         generatedAt: new Date().toISOString(),
         sourceRoots: normalizedSources,
-        artifacts: { graph: relGraph, metrics: relMetrics, report: relReport },
+        artifacts: {
+            graph: relGraph,
+            metrics: relMetrics,
+            report: relReport,
+            ...(relDeadCode ? { deadCode: relDeadCode } : {})
+        },
         summary: {
             totalFiles: analysisResult.files.length,
             healthScore: analysisResult.healthScore,
@@ -113,7 +139,23 @@ export async function writeAnalysisOutputs(options: WriteAnalysisOutputsOptions)
             } : {}),
             architecture: {
                 namespaces: namespaceMetrics
-            }
+            },
+            ...(deadCodeReport ? {
+                deadCode: {
+                    status: deadCodeReport.analyzer.status,
+                    analyzer: deadCodeReport.analyzer.name,
+                    version: deadCodeReport.analyzer.version,
+                    configSource: deadCodeReport.analyzer.configSource,
+                    unusedFiles: deadCodeReport.summary.unusedFiles,
+                    unusedExports: deadCodeReport.summary.unusedExports,
+                    unusedTypes: deadCodeReport.summary.unusedTypes,
+                    unusedDependencies: deadCodeReport.summary.unusedDependencies,
+                    unlistedDependencies: deadCodeReport.summary.unlistedDependencies,
+                    unresolvedImports: deadCodeReport.summary.unresolvedImports,
+                    ...(deadCodePolicy ? { newFindingsCount: deadCodePolicy.newCount } : {}),
+                    ...(deadCodeReport.analyzer.error ? { error: deadCodeReport.analyzer.error } : {})
+                }
+            } : {})
         }
     };
 

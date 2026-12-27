@@ -47,6 +47,7 @@ export type {
 } from './graph/render-dot';
 export { renderDotWithGraphviz, normalizeGraphvizSvg } from './graph/render-graphviz';
 export * from '../schema/manifest';
+export * from '../schema/dead-code';
 export {
     readDependencyGraph,
     resolveDepcruiseConfig,
@@ -55,6 +56,20 @@ export {
     countLinesOfCode,
     writeOutputFiles
 } from './analyze/adapters';
+export {
+    runKnipDeadCodeAnalysis,
+    parseKnipJsonOutput,
+    resolveKnipConfig,
+    resolveKnipExecutable,
+    createEmptyDeadCodeReport
+} from './analyze/knip-adapter';
+export {
+    evaluateDeadCodePolicy,
+    getDeadCodeFingerprints,
+    readDeadCodeBaseline,
+    writeDeadCodeBaseline
+} from './analyze/dead-code-policy';
+export type { DeadCodePolicyEvaluation, DeadCodePolicyOptions } from './analyze/dead-code-policy';
 export {
     calculateMetrics,
     isSupportedTypeScriptFile,
@@ -74,6 +89,7 @@ export * from './analyze/models';
 export async function analyzeProject(options: {
     graph?: string; metrics?: string; report?: string; output?: string; depcruiseConfig?: string;
     source?: string | string[]; cwd?: string; failOnUnmeasured?: boolean;
+    deadCode?: boolean; knipConfig?: string;
 }): Promise<number> {
     const args: string[] = [];
     if (options.graph) args.push('--graph', options.graph);
@@ -83,6 +99,8 @@ export async function analyzeProject(options: {
     if (options.depcruiseConfig) args.push('--depcruise-config', options.depcruiseConfig);
     if (options.cwd) args.push('--cwd', options.cwd);
     if (options.failOnUnmeasured) args.push('--fail-on-unmeasured');
+    if (options.deadCode) args.push('--dead-code');
+    if (options.knipConfig) args.push('--knip-config', options.knipConfig);
     if (options.source) {
         const sources = Array.isArray(options.source) ? options.source : [options.source];
         for (const source of sources) args.push('--source', source);
