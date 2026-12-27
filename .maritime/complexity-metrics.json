@@ -533,7 +533,7 @@
   },
   "src/cli/analyze/calculate-metrics.ts": {
     "complexity": 19,
-    "loc": 409,
+    "loc": 413,
     "instability": 0.5,
     "fanIn": 5,
     "fanOut": 5,

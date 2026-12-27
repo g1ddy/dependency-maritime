@@ -66,7 +66,7 @@ _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
 | `src/features/visualization/store.ts` | **112.5** | 667 | 7 | 10 | 0.59 | Active |
 | `src/cli/analyze/adapters.ts` | **104.8** | 461 | 24 | 2 | 0.33 | Active |
 | `src/features/visualization/components/NodeInspectorPanel.tsx` | **99.5** | 240 | 22 | 7 | 0.88 | Active |
-| `src/cli/analyze/calculate-metrics.ts` | **98.9** | 409 | 19 | 5 | 0.5 | Active |
+| `src/cli/analyze/calculate-metrics.ts` | **99.3** | 413 | 19 | 5 | 0.5 | Active |
 | `src/cli/index.ts` | **94.1** | 121 | 13 | 18 | 1 | Active |
 | `src/features/visualization/components/DependencyGraph.tsx` | **89.5** | 264 | 17 | 6 | 0.86 | Active |
 
@@ -81,5 +81,5 @@ _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
 | `src/cli/analyze/render-markdown-report.ts` | **23** | 198 |
 | `src/cli/commands/analyze.ts` | **23** | 314 |
 | `src/features/visualization/components/NodeInspectorPanel.tsx` | **22** | 240 |
-| `src/cli/analyze/calculate-metrics.ts` | **19** | 409 |
+| `src/cli/analyze/calculate-metrics.ts` | **19** | 413 |
 | `src/cli/analyze/impact.ts` | **19** | 106 |
