@@ -41,7 +41,7 @@ _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
 
 | File | Score | LOC | Complexity | Fan-Out | Instability | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `src/cli/analyze/knip-adapter.ts` | **176.5** | 485 | 57 | 2 | 0.5 | Active |
+| `src/cli/analyze/knip-adapter.ts` | **176.7** | 487 | 57 | 2 | 0.5 | Active |
 | `src/cli/graph/render-dot.ts` | **172** | 840 | 37 | 2 | 0.5 | Active |
 | `src/cli/validate/validate.ts` | **121.4** | 169 | 41 | 5 | 0.63 | Active |
 | `src/cli/commands/analyze.ts` | **115.9** | 310 | 23 | 11 | 0.85 | Active |
@@ -55,7 +55,7 @@ _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
 ### 🧠 Top 10 Logic-Heavy Files (Cyclomatic Complexity)
 | File | Max Complexity | LOC |
 | :--- | :--- | :--- |
-| `src/cli/analyze/knip-adapter.ts` | **57** | 485 |
+| `src/cli/analyze/knip-adapter.ts` | **57** | 487 |
 | `src/cli/validate/validate.ts` | **41** | 169 |
 | `src/cli/graph/render-dot.ts` | **37** | 840 |
 | `src/cli/analyze/adapters.ts` | **24** | 461 |

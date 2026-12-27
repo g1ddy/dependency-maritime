@@ -425,7 +425,7 @@
   },
   "src/cli/analyze/knip-adapter.ts": {
     "complexity": 57,
-    "loc": 485,
+    "loc": 487,
     "instability": 0.5,
     "fanIn": 2,
     "fanOut": 2,
