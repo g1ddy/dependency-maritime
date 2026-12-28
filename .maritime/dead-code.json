@@ -9,17 +9,43 @@
   "summary": {
     "unusedFiles": 0,
     "unusedExports": 0,
-    "unusedTypes": 0,
+    "unusedTypes": 1,
     "unusedDependencies": 0,
     "unlistedDependencies": 0,
     "unresolvedImports": 0,
-    "affectedFiles": 0
+    "affectedFiles": 1
   },
   "unusedFiles": [],
   "unusedExports": [],
-  "unusedTypes": [],
+  "unusedTypes": [
+    {
+      "file": "src/lib/maintainability.ts",
+      "symbol": "ScoringDebtEvaluation",
+      "line": 26,
+      "col": 18
+    }
+  ],
   "unusedDependencies": [],
+  "indirectlyReferencedDependencies": [
+    {
+      "name": "web-worker",
+      "packageFile": "package.json",
+      "isDev": true,
+      "line": 105,
+      "referencedBy": [
+        "elkjs (lib/main.js)"
+      ]
+    }
+  ],
   "unlistedDependencies": [],
   "unresolvedImports": [],
-  "perFileCounts": {}
+  "perFileCounts": {
+    "src/lib/maintainability.ts": {
+      "unusedFile": false,
+      "unusedExports": 0,
+      "unusedTypes": 1,
+      "unlistedDependencies": 0,
+      "unresolvedImports": 0
+    }
+  }
 }
