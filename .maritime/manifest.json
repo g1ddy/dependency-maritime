@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "toolVersion": "0.1.0-beta.5",
-  "generatedAt": "2026-12-27T21:23:25.721Z",
+  "generatedAt": "2026-12-27T23:57:29.003Z",
   "sourceRoots": [
     "src"
   ],
@@ -13,7 +13,7 @@
   },
   "summary": {
     "totalFiles": 71,
-    "healthScore": 68,
+    "healthScore": 67,
     "scannedCount": 71,
     "skippedCount": 0,
     "architecture": {
@@ -63,11 +63,25 @@
         {
           "folder": "src/schema",
           "moduleCount": 4,
-          "afferentCoupling": 15,
+          "afferentCoupling": 17,
           "efferentCoupling": 0,
           "instability": 0
         }
       ]
+    },
+    "maintainability": {
+      "score": 82.8,
+      "dimensions": {
+        "complexitySeverity": 0.318,
+        "locSeverity": 0.065,
+        "couplingSeverity": 0.003,
+        "deadCodeRatio": 0.268
+      },
+      "counts": {
+        "activeHotspots": 37,
+        "deletionCandidates": 7,
+        "stabilityHubs": 9
+      }
     },
     "deadCode": {
       "status": "measured",
@@ -75,7 +89,7 @@
       "version": "6.59.0",
       "configSource": "fallback",
       "unusedFiles": 0,
-      "unusedExports": 31,
+      "unusedExports": 32,
       "unusedTypes": 11,
       "unusedDependencies": 3,
       "unlistedDependencies": 2,

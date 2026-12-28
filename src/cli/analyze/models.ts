@@ -1,3 +1,6 @@
+import type { HotspotCategory } from '../../schema/complexity-metrics';
+import type { MaintainabilitySummary } from '../../schema/manifest';
+
 export interface FileMetric {
     file: string;
     loc: number;
@@ -7,6 +10,10 @@ export interface FileMetric {
     instability: number;
     score: number;
     scanned: boolean;
+    centrality?: number;
+    deadCodeFindings?: number;
+    isDeadFile?: boolean;
+    hotspotCategory?: HotspotCategory;
 }
 
 export interface AnalysisThresholds {
@@ -20,6 +27,7 @@ export interface AnalysisThresholds {
 export interface AnalysisResult {
     files: FileMetric[];
     healthScore: number;
+    maintainability?: MaintainabilitySummary;
     topByScore: FileMetric[];
     topByComplexity: FileMetric[];
     skippedCount: number;

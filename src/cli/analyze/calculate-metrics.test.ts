@@ -1,5 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { calculateMetrics, calculateInstability, calculateScore, calculateHealthScore, calculateNamespaceMetrics } from './calculate-metrics';
+import {
+    calculateMetrics,
+    calculateInstability,
+    calculateScore,
+    calculateHealthScore,
+    calculateNamespaceMetrics,
+    calculateModulePageRank,
+    calculateExcessSeverity,
+    classifyHotspot,
+    calculateMaintainability
+} from './calculate-metrics';
+import { createEmptyDeadCodeReport } from './knip-adapter';
 import type { FileMetric, AnalysisThresholds, DependencyCruiserModule } from './models';
 
 describe('calculate-metrics', () => {
@@ -155,6 +166,105 @@ describe('calculate-metrics', () => {
              expect(result.files[0].scanned).toBe(false);
              expect(result.skippedCount).toBe(1);
              expect(result.unmeasuredFiles).toEqual(['src/a.ts']);
+        });
+    });
+
+    describe('calculateModulePageRank', () => {
+        it('assigns higher centrality to hub modules than leaf modules', () => {
+            const mods: DependencyCruiserModule[] = [
+                { source: 'src/a.ts', dependencies: [{ resolved: 'src/hub.ts' }], dependents: [] },
+                { source: 'src/b.ts', dependencies: [{ resolved: 'src/hub.ts' }], dependents: [] },
+                { source: 'src/c.ts', dependencies: [{ resolved: 'src/hub.ts' }], dependents: [] },
+                { source: 'src/hub.ts', dependencies: [], dependents: ['src/a.ts', 'src/b.ts', 'src/c.ts'] }
+            ];
+            const ranks = calculateModulePageRank(mods);
+            expect(ranks['src/hub.ts']).toBeGreaterThan(ranks['src/a.ts']);
+        });
+    });
+
+    describe('calculateExcessSeverity and calculateMaintainability', () => {
+        const thresholds: AnalysisThresholds = { loc: 300, complexity: 10, fanOut: 15 };
+
+        it('scales severity by magnitude above threshold and caps at 3', () => {
+            expect(calculateExcessSeverity(10, 10)).toBe(0);
+            expect(calculateExcessSeverity(11, 10)).toBeCloseTo(0.1, 5);
+            expect(calculateExcessSeverity(90, 10)).toBe(3);
+            expect(calculateExcessSeverity(90, 10)).toBeGreaterThan(calculateExcessSeverity(11, 10));
+        });
+
+        it('penalizes severe complexity more than mild threshold breaches and incorporates dead-code & debt', () => {
+            const mild: FileMetric[] = [
+                { file: 'a.ts', loc: 100, complexity: 11, fanIn: 1, fanOut: 2, instability: 0.67, score: 37.4, scanned: true, hotspotCategory: 'active-hotspot' }
+            ];
+            const severe: FileMetric[] = [
+                { file: 'a.ts', loc: 100, complexity: 40, fanIn: 1, fanOut: 2, instability: 0.67, score: 95.4, scanned: true, hotspotCategory: 'active-hotspot' }
+            ];
+
+            const mildSummary = calculateMaintainability(mild, thresholds);
+            const severeSummary = calculateMaintainability(severe, thresholds);
+
+            expect(mildSummary.score).toBeGreaterThan(severeSummary.score);
+            expect(severeSummary.dimensions.complexitySeverity).toBeGreaterThan(mildSummary.dimensions.complexitySeverity);
+
+            const dc = createEmptyDeadCodeReport({ version: '6.59.0', status: 'measured', configSource: 'fallback' });
+            dc.summary.unusedFiles = 1;
+            dc.summary.affectedFiles = 1;
+            const withDeadCode = calculateMaintainability(mild, thresholds, { deadCodeReport: dc });
+            expect(withDeadCode.score).toBeLessThan(mildSummary.score);
+            expect(withDeadCode.dimensions.deadCodeRatio).toBe(1);
+        });
+
+        it('classifies deletion-candidate, active-hotspot, stability-hub, and normal files', () => {
+            expect(classifyHotspot(
+                { file: 'dead.ts', loc: 200, complexity: 15, fanIn: 0, fanOut: 2, instability: 1, score: 54, scanned: true, isDeadFile: true },
+                thresholds,
+                0.1
+            )).toBe('deletion-candidate');
+
+            expect(classifyHotspot(
+                { file: 'hot.ts', loc: 250, complexity: 18, fanIn: 3, fanOut: 6, instability: 0.67, score: 86, scanned: true, centrality: 0.25 },
+                thresholds,
+                0.1
+            )).toBe('active-hotspot');
+
+            expect(classifyHotspot(
+                { file: 'hub.ts', loc: 80, complexity: 3, fanIn: 7, fanOut: 1, instability: 0.13, score: 18.6, scanned: true, centrality: 0.3 },
+                thresholds,
+                0.1
+            )).toBe('stability-hub');
+
+            expect(classifyHotspot(
+                { file: 'ok.ts', loc: 40, complexity: 2, fanIn: 1, fanOut: 1, instability: 0.5, score: 16, scanned: true, centrality: 0.05 },
+                thresholds,
+                0.1
+            )).toBe('normal');
+        });
+
+        it('excludes unmeasured files from complexitySeverity denominator and keeps hygiene-only findings out of deletion-candidate', () => {
+            const withUnmeasured: FileMetric[] = [
+                { file: 'a.ts', loc: 100, complexity: 20, fanIn: 1, fanOut: 2, instability: 0.67, score: 55.4, scanned: true, hotspotCategory: 'active-hotspot' },
+                { file: 'b.ts', loc: 100, complexity: 0, fanIn: 1, fanOut: 2, instability: 0.67, score: 15.4, scanned: false, hotspotCategory: 'normal' }
+            ];
+            const summary = calculateMaintainability(withUnmeasured, thresholds);
+            expect(summary.dimensions.complexitySeverity).toBe(1);
+
+            const dc = createEmptyDeadCodeReport({ version: '6.59.0', status: 'measured', configSource: 'fallback' });
+            dc.perFileCounts['src/hot.ts'] = {
+                unusedFile: false,
+                unusedExports: 0,
+                unusedTypes: 0,
+                unlistedDependencies: 1,
+                unresolvedImports: 1,
+            };
+            const res = calculateMetrics(
+                [{ source: 'src/hot.ts', dependencies: [], dependents: ['src/caller.ts'] }],
+                { 'src/hot.ts': 250 },
+                { 'src/hot.ts': { complexity: 18, scanned: true } },
+                thresholds,
+                'src',
+                { deadCodeReport: dc }
+            );
+            expect(res.files[0].hotspotCategory).toBe('active-hotspot');
         });
     });
 });

@@ -75,7 +75,11 @@ export {
     isSupportedTypeScriptFile,
     calculateInstability,
     calculateScore,
-    calculateHealthScore
+    calculateHealthScore,
+    calculateModulePageRank,
+    calculateExcessSeverity,
+    classifyHotspot,
+    calculateMaintainability
 } from './analyze/calculate-metrics';
 export { parseEslintComplexityReport } from './analyze/parse-eslint';
 export { renderMarkdownReport } from './analyze/render-markdown-report';

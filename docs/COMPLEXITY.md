@@ -36,6 +36,12 @@ The repository-evidence workflow rebuilds this bundle with the public CLI, requi
   * 🟡 **Warning:** Score between 20 and 50
   * 🔴 **Unhealthy:** Score > 50
 
+* **Magnitude-Weighted Maintainability Score (`summary.maintainability`):**
+  Computes a normalized `0–100` score alongside raw severity dimensions so threshold breaches are weighted by magnitude (`excess(v, t) = min(3, max(0, (v - t) / t))`) and repository size (`N` measured source files):
+  * **Weights** (re-normalized across active dimensions): Complexity Excess (35%), LOC Excess (25%), Coupling/Fan-Out Excess (20%), Dead-Code Ratio (10% when `--dead-code` is measured), Architecture Debt (10% when evaluated).
+  * **CLI PageRank (`centrality`):** Deterministic power-iteration PageRank (`damping = 0.85`, 25 iterations) over local modules.
+  * **Hotspot Classification:** Distinguishes `active-hotspot` (complex + reachable/central), `deletion-candidate` (dead file or complex file with dead-code findings), `stability-hub` (low complexity + `fanIn >= 5`), and `normal`.
+
 ## Regenerating Repository Evidence
 
 To regenerate and validate canonical evidence locally:

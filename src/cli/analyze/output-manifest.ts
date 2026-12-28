@@ -61,6 +61,10 @@ export async function writeAnalysisOutputs(options: WriteAnalysisOutputsOptions)
         instability: file.instability,
         fanIn: file.fanIn,
         fanOut: file.fanOut,
+        ...(file.centrality !== undefined ? { centrality: file.centrality } : {}),
+        ...(file.deadCodeFindings !== undefined ? { deadCodeFindings: file.deadCodeFindings } : {}),
+        ...(file.isDeadFile !== undefined ? { isDeadFile: file.isDeadFile } : {}),
+        ...(file.hotspotCategory !== undefined ? { hotspotCategory: file.hotspotCategory } : {}),
         scanned: file.scanned
     }]));
 
@@ -140,6 +144,9 @@ export async function writeAnalysisOutputs(options: WriteAnalysisOutputsOptions)
             architecture: {
                 namespaces: namespaceMetrics
             },
+            ...(analysisResult.maintainability ? {
+                maintainability: analysisResult.maintainability
+            } : {}),
             ...(deadCodeReport ? {
                 deadCode: {
                     status: deadCodeReport.analyzer.status,
