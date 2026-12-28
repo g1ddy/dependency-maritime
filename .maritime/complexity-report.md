@@ -36,9 +36,9 @@
 *   **Measured Files**: 71
 *   **Unmeasured Files**: 0
 
-### 🧭 Maintainability Score: **82.6 / 100**
-* **Raw Severity Dimensions**: Complexity Excess `0.321` | LOC Excess `0.066` | Coupling Excess `0.003` | **Dead-Code Ratio**: 26.8%
-* **Hotspot Classification**: 37 Active Hotspot(s) | 7 Deletion Candidate(s) | 9 Stability Hub(s)
+### 🧭 Maintainability Score: **84.9 / 100**
+* **Raw Severity Dimensions**: Complexity Excess `0.323` | LOC Excess `0.066` | Coupling Excess `0.003` | **Dead-Code Ratio**: 6.0%
+* **Hotspot Classification**: 32 Active Hotspot(s) | 0 Deletion Candidate(s) | 9 Stability Hub(s)
 
 **Architectural Stability Hubs (Low Complexity, High Fan-In):**
 - `src/cli/analyze/models.ts` (Fan-In: 16, Complexity: 1, Centrality: 0.0637)
@@ -46,13 +46,6 @@
 - `src/schema/dead-code.ts` (Fan-In: 9, Complexity: 1, Centrality: 0.0557)
 - `src/schema/dependency-cruiser.ts` (Fan-In: 9, Complexity: 1, Centrality: 0.0267)
 - `src/features/visualization/types.ts` (Fan-In: 8, Complexity: 1, Centrality: 0.0237)
-
-**Dead / Unused Complexity (Deletion Candidates Before Refactoring):**
-- `src/cli/analyze/architecture-debt.ts` (Score: 75.6, Dead Findings: 2)
-- `src/features/visualization/logic/metrics.ts` (Score: 58.9, Dead Findings: 2)
-- `src/cli/analyze/dead-code-policy.ts` (Score: 51.8, Dead Findings: 1)
-- `src/features/relationships/components/DataSourceDialog.tsx` (Score: 47.4, Dead Findings: 1)
-- `src/components/ui/dropdown-menu.tsx` (Score: 32.6, Dead Findings: 9)
 
 ### 🔥 Top 10 High-Complexity Files (Compound Score)
 _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
@@ -65,8 +58,8 @@ _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
 | `src/cli/commands/analyze.ts` | **119.9** | 330 | 24 | 11 | 0.85 | Active |
 | `src/features/visualization/store.ts` | **112.5** | 667 | 7 | 10 | 0.59 | Active |
 | `src/cli/analyze/adapters.ts` | **104.8** | 461 | 24 | 2 | 0.33 | Active |
+| `src/cli/analyze/calculate-metrics.ts` | **103** | 430 | 20 | 5 | 0.5 | Active |
 | `src/features/visualization/components/NodeInspectorPanel.tsx` | **99.5** | 240 | 22 | 7 | 0.88 | Active |
-| `src/cli/analyze/calculate-metrics.ts` | **99.3** | 413 | 19 | 5 | 0.5 | Active |
 | `src/cli/index.ts` | **94.1** | 121 | 13 | 18 | 1 | Active |
 | `src/cli/analyze/render-markdown-report.ts` | **87.1** | 198 | 23 | 4 | 0.67 | Active |
 
@@ -81,5 +74,5 @@ _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
 | `src/cli/commands/analyze.ts` | **24** | 330 |
 | `src/cli/analyze/render-markdown-report.ts` | **23** | 198 |
 | `src/features/visualization/components/NodeInspectorPanel.tsx` | **22** | 240 |
-| `src/cli/analyze/calculate-metrics.ts` | **19** | 413 |
+| `src/cli/analyze/calculate-metrics.ts` | **20** | 430 |
 | `src/cli/analyze/impact.ts` | **19** | 106 |

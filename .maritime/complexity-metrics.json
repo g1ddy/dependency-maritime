@@ -6,7 +6,7 @@
     "fanIn": 1,
     "fanOut": 9,
     "centrality": 0.0082,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/layout/Header.tsx": {
@@ -26,7 +26,7 @@
     "fanIn": 1,
     "fanOut": 3,
     "centrality": 0.008,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/theme-context.tsx": {
@@ -72,7 +72,7 @@
     "centrality": 0.0106,
     "deadCodeFindings": 9,
     "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/ui/sheet.tsx": {
@@ -84,7 +84,7 @@
     "centrality": 0.008,
     "deadCodeFindings": 4,
     "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/ui/tooltip.tsx": {
@@ -104,7 +104,7 @@
     "fanIn": 1,
     "fanOut": 4,
     "centrality": 0.0075,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/relationships/components/RelationshipGraph.tsx": {
@@ -156,7 +156,7 @@
     "centrality": 0.0075,
     "deadCodeFindings": 1,
     "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/DataSourceDialog.tsx": {
@@ -188,7 +188,7 @@
     "centrality": 0.01,
     "deadCodeFindings": 5,
     "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/components/DataSourceDialog.tsx": {
@@ -296,7 +296,7 @@
     "fanIn": 2,
     "fanOut": 1,
     "centrality": 0.0139,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/logic/layout.worker.ts": {
@@ -318,7 +318,7 @@
     "centrality": 0.0082,
     "deadCodeFindings": 2,
     "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/logic/transformer.ts": {
@@ -456,7 +456,7 @@
     "fanIn": 1,
     "fanOut": 6,
     "centrality": 0.0075,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/cli/analyze/adapters.ts": {
@@ -518,7 +518,7 @@
     "centrality": 0.0135,
     "deadCodeFindings": 2,
     "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/impact.ts": {
@@ -532,8 +532,8 @@
     "scanned": true
   },
   "src/cli/analyze/calculate-metrics.ts": {
-    "complexity": 19,
-    "loc": 413,
+    "complexity": 20,
+    "loc": 430,
     "instability": 0.5,
     "fanIn": 5,
     "fanOut": 5,
@@ -550,7 +550,7 @@
     "centrality": 0.0101,
     "deadCodeFindings": 1,
     "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/environment.ts": {
@@ -570,7 +570,7 @@
     "fanIn": 1,
     "fanOut": 4,
     "centrality": 0.0074,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/cli/analyze/knip-adapter.ts": {
@@ -610,7 +610,7 @@
     "fanIn": 2,
     "fanOut": 1,
     "centrality": 0.0077,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/cli/commands/analyze.ts": {
@@ -680,7 +680,7 @@
     "fanIn": 2,
     "fanOut": 2,
     "centrality": 0.0085,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/cli/index.ts": {
@@ -690,7 +690,7 @@
     "fanIn": 0,
     "fanOut": 18,
     "centrality": 0.0067,
-    "hotspotCategory": "normal",
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/main.ts": {
@@ -710,7 +710,7 @@
     "fanIn": 1,
     "fanOut": 1,
     "centrality": 0.0082,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/ui/input.tsx": {
