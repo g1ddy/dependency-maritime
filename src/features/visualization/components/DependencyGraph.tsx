@@ -17,13 +17,23 @@ import '@xyflow/react/dist/style.css';
 import { useGraphStore } from '../store';
 import graphData from '../../../../.maritime/dependency-graph.json';
 import complexityMetrics from '../../../../.maritime/complexity-metrics.json';
-import deadCodeData from '../../../../.maritime/dead-code.json';
 import { normalizeMaritimeGraph } from '@/schema/dependency-cruiser';
 import { ComplexityMetricsMapSchema } from '@/schema/complexity-metrics';
 import { DeadCodeReportSchema } from '@/schema/dead-code';
 import { AppNode } from './AppNode';
 import { GroupNode } from './GroupNode';
 import { type CustomNode, type AppNodeData } from '../types';
+
+const optionalDeadCodeModules = import.meta.glob<{ default?: unknown }>(
+  '../../../../.maritime/dead-code.json',
+  { eager: true }
+);
+
+function loadOptionalDeadCodeData(): unknown {
+  const mod = Object.values(optionalDeadCodeModules)[0];
+  if (!mod) return undefined;
+  return 'default' in mod ? mod.default : mod;
+}
 
 const MINI_MAP_NODE_COLORS = {
   EXTERNAL: '#f59e0b', // amber-500
@@ -95,8 +105,9 @@ export function DependencyGraph() {
     const parsedData = normalizeMaritimeGraph(graphData);
     // Validate metrics data at runtime for robustness
     const parsedMetrics = ComplexityMetricsMapSchema.parse(complexityMetrics);
-    const parsedDeadCode = DeadCodeReportSchema.safeParse(deadCodeData);
-    setGraphData(parsedData, parsedMetrics, parsedDeadCode.success ? parsedDeadCode.data : undefined);
+    const rawDeadCode = loadOptionalDeadCodeData();
+    const parsedDeadCode = rawDeadCode !== undefined ? DeadCodeReportSchema.safeParse(rawDeadCode) : null;
+    setGraphData(parsedData, parsedMetrics, parsedDeadCode?.success ? parsedDeadCode.data : undefined);
   }, [setGraphData]);
 
   // Re-fit view only when layout finishes, and expose readiness only after fitView completes.

@@ -149,17 +149,27 @@ describe('Interactive Refactoring Simulator', () => {
     expect(afterUndo.nodes.some((n) => n.data.label === 'a.part2.ts')).toBe(false);
   });
 
-  it('supports simulateDeleteNode and restores node + incident edges on undo', () => {
+  it('supports simulateDeleteNode and restores node + incident edges on undo while respecting hideTypeDefinitions', () => {
     const initial = useGraphStore.getState();
     const nodeB = initial.nodes.find((n) => n.data.label === 'b.ts')!;
     const nodeA = initial.nodes.find((n) => n.data.label === 'a.ts')!;
+    const nodeC = initial.nodes.find((n) => n.data.label === 'c.ts')!;
+
+    // Add a type-only edge C -> B directly in graphology (hidden when hideTypeDefinitions is true)
+    initial.graph!.addEdge(nodeC.id, nodeB.id, { dependencyTypes: ['type-only'] });
+    expect(useGraphStore.getState().hideTypeDefinitions).toBe(true);
 
     initial.simulateDeleteNode(nodeB.id);
     expect(useGraphStore.getState().graph?.hasNode(nodeB.id)).toBe(false);
 
     useGraphStore.getState().undoLastSimulation();
-    expect(useGraphStore.getState().graph?.hasNode(nodeB.id)).toBe(true);
-    expect(useGraphStore.getState().graph?.hasEdge(nodeA.id, nodeB.id)).toBe(true);
+    const restored = useGraphStore.getState();
+    expect(restored.graph?.hasNode(nodeB.id)).toBe(true);
+    expect(restored.graph?.hasEdge(nodeA.id, nodeB.id)).toBe(true);
+    expect(restored.graph?.hasEdge(nodeC.id, nodeB.id)).toBe(true);
+    // Visible local edge A -> B is restored in React Flow, while hidden type-only edge C -> B stays hidden
+    expect(restored.edges.some((e) => e.source === nodeA.id && e.target === nodeB.id)).toBe(true);
+    expect(restored.edges.some((e) => e.source === nodeC.id && e.target === nodeB.id)).toBe(false);
   });
 
   it('ensureParentBeforeChildOrder places parents before children regardless of input order', () => {

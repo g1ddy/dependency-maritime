@@ -991,23 +991,31 @@ export const useGraphStore = create<GraphState>()(
               break;
             }
             case 'delete-node': {
+              const { hideTypeDefinitions } = get();
               if (!graph.hasNode(last.nodeId)) {
                 graph.addNode(last.nodeId, last.nodeAttributes);
               }
+              nextNodes = ensureParentBeforeChildOrder([...nodes, last.reactFlowNode]);
+              const visibleNodeIds = new Set(nextNodes.map((n) => n.id));
               const restoredEdges: Edge[] = [];
               for (const inc of last.incidentEdges) {
                 if (graph.hasNode(inc.source) && graph.hasNode(inc.target) && !graph.hasEdge(inc.source, inc.target)) {
                   graph.addEdge(inc.source, inc.target, inc.attributes);
-                  restoredEdges.push({
-                    id: formatSimulationEdgeId(inc.source, inc.target),
-                    source: inc.source,
-                    target: inc.target,
-                    type: 'default',
-                  });
+                  const isHiddenTypeOnly =
+                    hideTypeDefinitions &&
+                    Array.isArray(inc.attributes.dependencyTypes) &&
+                    inc.attributes.dependencyTypes.includes('type-only');
+                  if (!isHiddenTypeOnly && visibleNodeIds.has(inc.source) && visibleNodeIds.has(inc.target)) {
+                    restoredEdges.push({
+                      id: formatSimulationEdgeId(inc.source, inc.target),
+                      source: inc.source,
+                      target: inc.target,
+                      type: 'default',
+                    });
+                  }
                 }
               }
               graph.removeAttribute(FOLDER_DESCENDANTS_CACHE_KEY);
-              nextNodes = ensureParentBeforeChildOrder([...nodes, last.reactFlowNode]);
               nextEdges = [...edges, ...restoredEdges];
               break;
             }

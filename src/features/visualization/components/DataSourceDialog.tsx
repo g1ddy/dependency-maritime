@@ -194,17 +194,21 @@ export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourc
       console.warn("Complexity metrics not found or invalid, skipping.", e);
     }
 
-    try {
-      const mod = await import('../../../../.maritime/dead-code.json');
-      const targetData = (mod && typeof mod === 'object' && 'default' in mod)
-        ? (mod).default
-        : mod;
-      const parseResult = DeadCodeReportSchema.safeParse(targetData);
-      if (parseResult.success) {
-        deadCode = parseResult.data;
+    const deadCodeLoaders = import.meta.glob<{ default?: unknown }>('../../../../.maritime/dead-code.json');
+    const deadCodeLoader = Object.values(deadCodeLoaders)[0];
+    if (deadCodeLoader) {
+      try {
+        const mod = await deadCodeLoader();
+        const targetData = (mod && typeof mod === 'object' && 'default' in mod)
+          ? mod.default
+          : mod;
+        const parseResult = DeadCodeReportSchema.safeParse(targetData);
+        if (parseResult.success) {
+          deadCode = parseResult.data;
+        }
+      } catch (e) {
+        console.warn("Dead-code report not found or invalid, skipping.", e);
       }
-    } catch (e) {
-      console.warn("Dead-code report not found or invalid, skipping.", e);
     }
 
     try {
