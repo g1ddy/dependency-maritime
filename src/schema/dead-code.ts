@@ -19,6 +19,10 @@ export const DeadCodeDependencyFindingSchema = z.object({
   line: z.number().int().positive().optional(),
 });
 
+export const DeadCodeIndirectDependencyFindingSchema = DeadCodeDependencyFindingSchema.extend({
+  referencedBy: z.array(z.string().min(1)).min(1),
+});
+
 export const DeadCodeUnlistedFindingSchema = z.object({
   name: z.string().min(1),
   file: z.string().min(1),
@@ -65,6 +69,7 @@ export const DeadCodeReportSchema = z.object({
   unusedExports: z.array(DeadCodeSymbolFindingSchema),
   unusedTypes: z.array(DeadCodeSymbolFindingSchema),
   unusedDependencies: z.array(DeadCodeDependencyFindingSchema),
+  indirectlyReferencedDependencies: z.array(DeadCodeIndirectDependencyFindingSchema).optional(),
   unlistedDependencies: z.array(DeadCodeUnlistedFindingSchema),
   unresolvedImports: z.array(DeadCodeUnresolvedFindingSchema),
   perFileCounts: z.record(z.string(), DeadCodePerFileCountSchema),
@@ -74,6 +79,7 @@ export type DeadCodeAnalyzerStatus = z.infer<typeof DeadCodeAnalyzerStatusSchema
 export type DeadCodeConfigSource = z.infer<typeof DeadCodeConfigSourceSchema>;
 export type DeadCodeSymbolFinding = z.infer<typeof DeadCodeSymbolFindingSchema>;
 export type DeadCodeDependencyFinding = z.infer<typeof DeadCodeDependencyFindingSchema>;
+export type DeadCodeIndirectDependencyFinding = z.infer<typeof DeadCodeIndirectDependencyFindingSchema>;
 export type DeadCodeUnlistedFinding = z.infer<typeof DeadCodeUnlistedFindingSchema>;
 export type DeadCodeUnresolvedFinding = z.infer<typeof DeadCodeUnresolvedFindingSchema>;
 export type DeadCodePerFileCount = z.infer<typeof DeadCodePerFileCountSchema>;

@@ -17,6 +17,7 @@ import {
     type DeadCodeUnresolvedFinding,
 } from '../../schema/dead-code';
 import { ValidationError } from './models';
+import { filterIndirectlyReferencedDependencies } from './indirect-dependencies';
 
 const execFileAsync = promisify(execFile);
 
@@ -465,11 +466,12 @@ export async function runKnipDeadCodeAnalysis(options: RunKnipOptions = {}): Pro
         }
 
         const parsedJson: unknown = JSON.parse(trimmed);
-        return parseKnipJsonOutput(parsedJson, {
+        const report = parseKnipJsonOutput(parsedJson, {
             version,
             configSource: resolvedConfig.source,
             cwd,
         });
+        return filterIndirectlyReferencedDependencies(report, cwd);
     } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
         return createEmptyDeadCodeReport({
