@@ -118,7 +118,7 @@ describe('DependencyGraph Drag Logic', () => {
         return selector(mockState);
       }
       return mockState;
-    }) as typeof storeModule.useGraphStore);
+    }));
 
     render(<DependencyGraph />);
 

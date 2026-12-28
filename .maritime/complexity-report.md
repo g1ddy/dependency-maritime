@@ -27,17 +27,17 @@
 - `js-yaml` in `tests/cli-pack-smoke.test.ts`
 
 
-**Last Updated:** 2026-12-27
+**Last Updated:** 2026-12-28
 
-### 🏥 Repository Health Score: **67.0 / 100**
+### 🏥 Repository Health Score: **66.0 / 100**
 
 *   **Formula**: 100 - Penalties for Files exceeding thresholds (LOC > 300, Complexity > 10, Fan-Out > 15).
 *   **Total Graph Files**: 71
 *   **Measured Files**: 71
 *   **Unmeasured Files**: 0
 
-### 🧭 Maintainability Score: **82.8 / 100**
-* **Raw Severity Dimensions**: Complexity Excess `0.318` | LOC Excess `0.065` | Coupling Excess `0.003` | **Dead-Code Ratio**: 26.8%
+### 🧭 Maintainability Score: **82.6 / 100**
+* **Raw Severity Dimensions**: Complexity Excess `0.321` | LOC Excess `0.066` | Coupling Excess `0.003` | **Dead-Code Ratio**: 26.8%
 * **Hotspot Classification**: 37 Active Hotspot(s) | 7 Deletion Candidate(s) | 9 Stability Hub(s)
 
 **Architectural Stability Hubs (Low Complexity, High Fan-In):**
@@ -62,13 +62,13 @@ _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
 | `src/cli/analyze/knip-adapter.ts` | **176.7** | 487 | 57 | 2 | 0.5 | Active |
 | `src/cli/graph/render-dot.ts` | **172** | 840 | 37 | 2 | 0.5 | Active |
 | `src/cli/validate/validate.ts` | **121.4** | 169 | 41 | 5 | 0.63 | Active |
-| `src/cli/commands/analyze.ts` | **116.3** | 314 | 23 | 11 | 0.85 | Active |
+| `src/cli/commands/analyze.ts` | **119.9** | 330 | 24 | 11 | 0.85 | Active |
 | `src/features/visualization/store.ts` | **112.5** | 667 | 7 | 10 | 0.59 | Active |
 | `src/cli/analyze/adapters.ts` | **104.8** | 461 | 24 | 2 | 0.33 | Active |
 | `src/features/visualization/components/NodeInspectorPanel.tsx` | **99.5** | 240 | 22 | 7 | 0.88 | Active |
 | `src/cli/analyze/calculate-metrics.ts` | **99.3** | 413 | 19 | 5 | 0.5 | Active |
 | `src/cli/index.ts` | **94.1** | 121 | 13 | 18 | 1 | Active |
-| `src/features/visualization/components/DependencyGraph.tsx` | **89.5** | 264 | 17 | 6 | 0.86 | Active |
+| `src/cli/analyze/render-markdown-report.ts` | **87.1** | 198 | 23 | 4 | 0.67 | Active |
 
 ### 🧠 Top 10 Logic-Heavy Files (Cyclomatic Complexity)
 | File | Max Complexity | LOC |
@@ -78,8 +78,8 @@ _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_
 | `src/cli/graph/render-dot.ts` | **37** | 840 |
 | `src/cli/analyze/adapters.ts` | **24** | 461 |
 | `src/cli/analyze/architecture-debt.ts` | **24** | 216 |
+| `src/cli/commands/analyze.ts` | **24** | 330 |
 | `src/cli/analyze/render-markdown-report.ts` | **23** | 198 |
-| `src/cli/commands/analyze.ts` | **23** | 314 |
 | `src/features/visualization/components/NodeInspectorPanel.tsx` | **22** | 240 |
 | `src/cli/analyze/calculate-metrics.ts` | **19** | 413 |
 | `src/cli/analyze/impact.ts` | **19** | 106 |

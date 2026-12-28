@@ -27,7 +27,7 @@ describe('composite action release tag resolution', () => {
         ]) expect(parsed.inputs[input]?.default).toBe('');
         expect(actionYaml).toContain('$MARITIME_BIN graph "${GRAPH_ARGS[@]}"');
         expect(actionYaml).toContain("ubuntu-graphviz-version: '2.42.2-9ubuntu0.1'");
-        expect(actionYaml).toContain('@dependency-maritime/cli@0.1.0-beta.4');
+        expect(actionYaml).toContain('@dependency-maritime/cli@0.1.0-beta.11');
         expect(actionYaml).toContain('architecture-overview');
         expect(actionYaml).toContain('add_enum "$INPUT_OUTPUT_ORDER" output-order "default edges-first nodes-first"');
         expect(actionYaml).toContain('if [ -n "$INPUT_AGGREGATION_DEPTH" ]; then');

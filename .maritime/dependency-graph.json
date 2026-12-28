@@ -4403,8 +4403,9 @@
     "violations": [],
     "warn": 0,
     "optionsUsed": {
-      "baseDir": "/home/runner/work/dependency-maritime/dependency-maritime",
+      "baseDir": "/home/antigravity/g1ddy/dependency-maritime",
       "combinedDependencies": false,
+      "detectImportsInAmbientModules": false,
       "detectJSDocImports": false,
       "detectProcessBuiltinModuleCalls": false,
       "doNotFollow": {
@@ -4451,6 +4452,7 @@
       "tsPreCompilationDeps": "specify",
       "args": "src"
     },
+    "advisedExitCode": 0,
     "ruleSetUsed": {
       "forbidden": [
         {
@@ -4514,22 +4516,22 @@
       ]
     },
     "environment": {
-      "version": "18.2.0",
+      "version": "18.9.1",
       "nodeVersionSupported": "^22||^24||>=26",
-      "nodeVersionFound": "v22.13.0",
-      "osVersionFound": "x64 linux@7.0.0-1020-azure",
+      "nodeVersionFound": "v22.23.5",
+      "osVersionFound": "x64 linux@6.18.65",
       "transpilersFound": [
         {
           "name": "javascript",
           "version": "*",
           "available": true,
-          "currentVersion": "acorn@8.18.0"
+          "currentVersion": "acorn@8.19.0"
         },
         {
           "name": "babel",
-          "version": ">=7.0.0 <8.0.0",
+          "version": ">=7.0.0 <9.0.0",
           "available": true,
-          "currentVersion": "@babel/core@7.28.6"
+          "currentVersion": "@babel/core@7.29.21"
         },
         {
           "name": "coffee-script",
@@ -4563,7 +4565,7 @@
         },
         {
           "name": "typescript",
-          "version": ">=2.0.0 <7.0.0",
+          "version": ">=2.0.0 <7.0.0||>=7.1.0 <8.0.0",
           "available": true,
           "currentVersion": "typescript@5.9.3"
         },

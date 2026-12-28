@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "toolVersion": "0.1.0-beta.5",
-  "generatedAt": "2026-12-27T23:57:29.003Z",
+  "generatedAt": "2026-12-28T00:43:35.691Z",
   "sourceRoots": [
     "src"
   ],
@@ -13,7 +13,7 @@
   },
   "summary": {
     "totalFiles": 71,
-    "healthScore": 67,
+    "healthScore": 66,
     "scannedCount": 71,
     "skippedCount": 0,
     "architecture": {
@@ -70,10 +70,10 @@
       ]
     },
     "maintainability": {
-      "score": 82.8,
+      "score": 82.6,
       "dimensions": {
-        "complexitySeverity": 0.318,
-        "locSeverity": 0.065,
+        "complexitySeverity": 0.321,
+        "locSeverity": 0.066,
         "couplingSeverity": 0.003,
         "deadCodeRatio": 0.268
       },

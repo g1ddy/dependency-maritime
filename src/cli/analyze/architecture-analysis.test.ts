@@ -64,4 +64,42 @@ describe('evaluateArchitectureAnalysis', () => {
             workingDir
         })).rejects.toBeInstanceOf(ValidationError);
     });
+
+    it('fails on stale baseline when failOnStaleBaseline is enabled and shrinks baseline when updateBaselineShrinkOnly is enabled', async () => {
+        const workingDir = await makeTempDir();
+        const secondViolation = {
+            from: 'src/c.ts',
+            to: 'src/d.ts',
+            rule: { name: 'no-layer-violation', severity: 'error' }
+        };
+        await evaluateArchitectureAnalysis({
+            violations: [violation, secondViolation],
+            modules: [],
+            writeBaselinePath: '.maritime/baseline.json',
+            workingDir
+        });
+
+        await expect(evaluateArchitectureAnalysis({
+            violations: [violation],
+            modules: [],
+            baselinePath: '.maritime/baseline.json',
+            failOnStaleBaseline: true,
+            workingDir
+        })).rejects.toBeInstanceOf(ValidationError);
+
+        await evaluateArchitectureAnalysis({
+            violations: [violation],
+            modules: [],
+            baselinePath: '.maritime/baseline.json',
+            updateBaselineShrinkOnly: true,
+            workingDir
+        });
+
+        const shrunkRaw: unknown = JSON.parse(
+            await readFile(path.join(workingDir, '.maritime/baseline.json'), 'utf8')
+        );
+        const shrunk = ArchitectureBaselineSchema.parse(shrunkRaw);
+        expect(shrunk.violations).toHaveLength(1);
+        expect(shrunk.violations[0].from).toBe('src/a.ts');
+    });
 });

@@ -18,7 +18,7 @@ import { applyElkLayout } from './logic/layout-elk';
 import { type LayoutOptions } from './logic/layout';
 import { type ModuleCategory } from './logic/filters';
 import { calculateGraphMetrics, getHealthStatus } from './logic/metrics';
-import { type AppNodeData, type GroupNodeData, type ComplexityMetricsMap } from './types';
+import { type AppNodeData, type ComplexityMetricsMap } from './types';
 import LayoutWorker from './logic/layout.worker?worker';
 import { type LayoutWorkerResponse } from './logic/layout.worker';
 
@@ -315,7 +315,7 @@ export const useGraphStore = create<GraphState>()(
                     metrics: attributes.metrics,
                     healthStatus: attributes.healthStatus,
                     debugColor: attributes.debugColor
-                  } as AppNodeData
+                  }
                 };
               } else if (node.type === 'groupNode' && folderMetrics[node.id]) {
                 const metrics = folderMetrics[node.id];
@@ -329,7 +329,7 @@ export const useGraphStore = create<GraphState>()(
                     ...node.data,
                     metrics,
                     healthStatus
-                  } as GroupNodeData
+                  }
                 };
               }
               return node;
