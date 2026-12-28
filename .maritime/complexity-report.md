@@ -5,26 +5,17 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `src` | 4 | 0 ($C_a$) | 11 ($C_e$) | **1** |
 | `src/cli` | 22 | 0 ($C_a$) | 4 ($C_e$) | **1** |
-| `src/components` | 17 | 8 ($C_a$) | 1 ($C_e$) | **0.111** |
+| `src/components` | 16 | 8 ($C_a$) | 1 ($C_e$) | **0.111** |
 | `src/features/relationships` | 6 | 1 ($C_a$) | 2 ($C_e$) | **0.667** |
 | `src/features/visualization` | 19 | 1 ($C_a$) | 13 ($C_e$) | **0.929** |
-| `src/lib` | 1 | 16 ($C_a$) | 0 ($C_e$) | **0** |
+| `src/lib` | 1 | 15 ($C_a$) | 0 ($C_e$) | **0** |
 | `src/schema` | 4 | 17 ($C_a$) | 0 ($C_e$) | **0** |
 
 ### 🧹 Dead Code & Dependency Hygiene (knip v6.59.0)
-* **Status**: measured (config: fallback)
-* **Unused Files**: 0 | **Unused Exports**: 32 | **Unused Types**: 11
-* **Unused Dependencies**: 3 | **Unlisted Dependencies**: 2 | **Unresolved Imports**: 0
+* **Status**: measured (config: discovered)
+* **Unused Files**: 0 | **Unused Exports**: 0 | **Unused Types**: 0
+* **Unused Dependencies**: 0 | **Unlisted Dependencies**: 0 | **Unresolved Imports**: 0
 * _Note: Dead-code findings are reviewable evidence rather than automatically safe deletions; dynamic imports, framework conventions, and test helpers may require explicit entry-point configuration._
-
-**Unused Dependencies:**
-- `autoprefixer` (devDependency in `package.json`)
-- `postcss` (devDependency in `package.json`)
-- `web-worker` (devDependency in `package.json`)
-
-**Unlisted Dependencies:**
-- `js-yaml` in `tests/action-ref-resolution.test.ts`
-- `js-yaml` in `tests/cli-pack-smoke.test.ts`
 
 
 **Last Updated:** 2026-12-28
@@ -32,20 +23,20 @@
 ### 🏥 Repository Health Score: **66.0 / 100**
 
 *   **Formula**: 100 - Penalties for Files exceeding thresholds (LOC > 300, Complexity > 10, Fan-Out > 15).
-*   **Total Graph Files**: 71
-*   **Measured Files**: 71
+*   **Total Graph Files**: 70
+*   **Measured Files**: 70
 *   **Unmeasured Files**: 0
 
-### 🧭 Maintainability Score: **84.9 / 100**
-* **Raw Severity Dimensions**: Complexity Excess `0.323` | LOC Excess `0.066` | Coupling Excess `0.003` | **Dead-Code Ratio**: 6.0%
+### 🧭 Maintainability Score: **85.4 / 100**
+* **Raw Severity Dimensions**: Complexity Excess `0.327` | LOC Excess `0.067` | Coupling Excess `0.003` | **Dead-Code Ratio**: 0.0%
 * **Hotspot Classification**: 32 Active Hotspot(s) | 0 Deletion Candidate(s) | 9 Stability Hub(s)
 
 **Architectural Stability Hubs (Low Complexity, High Fan-In):**
-- `src/cli/analyze/models.ts` (Fan-In: 16, Complexity: 1, Centrality: 0.0637)
-- `src/lib/utils.ts` (Fan-In: 16, Complexity: 1, Centrality: 0.1067)
-- `src/schema/dead-code.ts` (Fan-In: 9, Complexity: 1, Centrality: 0.0557)
-- `src/schema/dependency-cruiser.ts` (Fan-In: 9, Complexity: 1, Centrality: 0.0267)
-- `src/features/visualization/types.ts` (Fan-In: 8, Complexity: 1, Centrality: 0.0237)
+- `src/cli/analyze/models.ts` (Fan-In: 16, Complexity: 1, Centrality: 0.0645)
+- `src/lib/utils.ts` (Fan-In: 15, Complexity: 1, Centrality: 0.1022)
+- `src/schema/dead-code.ts` (Fan-In: 9, Complexity: 1, Centrality: 0.0564)
+- `src/schema/dependency-cruiser.ts` (Fan-In: 9, Complexity: 1, Centrality: 0.0271)
+- `src/features/visualization/types.ts` (Fan-In: 8, Complexity: 1, Centrality: 0.024)
 
 ### 🔥 Top 10 High-Complexity Files (Compound Score)
 _Score = (LOC/10) + (Complexity*2) + (FanOut*2) + (Instability*20)_

@@ -1,6 +1,6 @@
 export type ModuleCategory = 'core' | 'util' | 'ui' | 'other';
 
-export const FILTER_ALIASES: Record<Exclude<ModuleCategory, 'other'>, string[]> = {
+const FILTER_ALIASES: Record<Exclude<ModuleCategory, 'other'>, string[]> = {
   core: ['/core/', '/shared/', '/common/', '/schema/', '/api/', '/services/', '/config/'],
   util: ['/lib/', '/utils/', '/util/', '/helpers/', '/hooks/', '/types/'],
   ui: ['/ui/', '/features/', '/components/', '/pages/', '/layouts/', '/views/']

@@ -2,8 +2,8 @@ import Graph from 'graphology';
 import pagerank from 'graphology-metrics/centrality/pagerank';
 import { type ComplexityMetricsMap, type GroupNodeData } from '../types';
 
-export const HEALTHY_THRESHOLD = 20;
-export const UNHEALTHY_THRESHOLD = 50;
+const HEALTHY_THRESHOLD = 20;
+const UNHEALTHY_THRESHOLD = 50;
 
 export function getHealthStatus(score: number): 'healthy' | 'warning' | 'unhealthy' {
   if (score > UNHEALTHY_THRESHOLD) {

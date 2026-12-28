@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import type { ICruiseResult, IModule, IDependency } from 'dependency-cruiser';
+import type { ICruiseResult } from 'dependency-cruiser';
 
 /**
  * Re-export official types for integrations that need to describe raw Dependency-Cruiser data.
  * Maritime's persisted graph is validated and normalized before it becomes canonical evidence.
  */
-export type { ICruiseResult, IModule, IDependency };
+export type { ICruiseResult };
 
 const CycleEntrySchema = z.object({
   name: z.string(),
@@ -16,7 +16,7 @@ const CycleEntrySchema = z.object({
  * Validation schema for a dependency relation. Upstream dependency fields are intentionally
  * preserved because they are deterministic graph semantics used by existing Maritime consumers.
  */
-export const DependencySchema = z.object({
+const DependencySchema = z.object({
   circular: z.boolean(),
   coreModule: z.boolean(),
   couldNotResolve: z.boolean(),
@@ -37,7 +37,7 @@ export const DependencySchema = z.object({
 }).passthrough();
 
 /** Validation schema for a dependency-cruiser module. */
-export const ModuleSchema = z.object({
+const ModuleSchema = z.object({
   source: z.string(),
   valid: z.boolean(),
   dependencies: z.array(DependencySchema),
@@ -54,7 +54,7 @@ export const ModuleSchema = z.object({
  * while deterministically calculating module/namespace instability ($I = C_e / (C_a + C_e)$)
  * from canonical graph evidence without forcing or silently injecting policy rules.
  */
-export const ViolationSchema = z.object({
+const ViolationSchema = z.object({
   type: z.enum(['dependency', 'module', 'cycle', 'reachability', 'instability']).optional(),
   from: z.string(),
   to: z.string(),
@@ -81,7 +81,6 @@ export const CruiseResultSchema = z.object({
 
 export type MaritimeDependency = z.infer<typeof DependencySchema>;
 export type MaritimeModule = z.infer<typeof ModuleSchema>;
-export type MaritimeViolation = z.infer<typeof ViolationSchema>;
 
 export interface MaritimeCruiseResult {
   modules: MaritimeModule[];

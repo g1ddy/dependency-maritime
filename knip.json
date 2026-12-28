@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "project": ["src/**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+  "ignore": [
+    ".maritime/**",
+    "dist/**",
+    "build/**",
+    "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
+    "tests/fixtures/**"
+  ],
+  "ignoreIssues": {
+    "src/components/ui/**": ["exports", "types"]
+  }
+}
