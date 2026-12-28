@@ -125,6 +125,9 @@ ${rows}
         const topDeps = deadCodeData.unusedDependencies.slice(0, 10)
             .map(d => `- \`${escapeMarkdown(d.name)}\` (${d.isDev ? 'devDependency' : 'dependency'} in \`${escapeMarkdown(d.packageFile)}\`)`)
             .join('\n');
+        const topIndirectDeps = (deadCodeData.indirectlyReferencedDependencies ?? []).slice(0, 10)
+            .map(d => `- \`${escapeMarkdown(d.name)}\` (${d.isDev ? 'devDependency' : 'dependency'} in \`${escapeMarkdown(d.packageFile)}\` — referenced by ${d.referencedBy.map(r => `\`${escapeMarkdown(r)}\``).join(', ')})`)
+            .join('\n');
         const topUnlisted = deadCodeData.unlistedDependencies.slice(0, 10)
             .map(u => `- \`${escapeMarkdown(u.name)}\` in \`${escapeMarkdown(u.file)}\``)
             .join('\n');
@@ -137,7 +140,7 @@ ${rows}
 * **Status**: ${deadCodeData.analyzer.status} (config: ${deadCodeData.analyzer.configSource})${baselineLine}
 * **Unused Files**: ${s.unusedFiles} | **Unused Exports**: ${s.unusedExports} | **Unused Types**: ${s.unusedTypes}
 * **Unused Dependencies**: ${s.unusedDependencies} | **Unlisted Dependencies**: ${s.unlistedDependencies} | **Unresolved Imports**: ${s.unresolvedImports}
-* _Note: Dead-code findings are reviewable evidence rather than automatically safe deletions; dynamic imports, framework conventions, and test helpers may require explicit entry-point configuration._${topFiles ? `\n\n**Top Unused File Candidates:**\n${topFiles}` : ''}${topDeps ? `\n\n**Unused Dependencies:**\n${topDeps}` : ''}${topUnlisted ? `\n\n**Unlisted Dependencies:**\n${topUnlisted}` : ''}${topUnresolved ? `\n\n**Unresolved Imports:**\n${topUnresolved}` : ''}
+* _Note: Dead-code findings are reviewable evidence rather than automatically safe deletions; dynamic imports, framework conventions, and test helpers may require explicit entry-point configuration._${topFiles ? `\n\n**Top Unused File Candidates:**\n${topFiles}` : ''}${topDeps ? `\n\n**Unused Dependencies:**\n${topDeps}` : ''}${topIndirectDeps ? `\n\n**Indirectly Referenced Dependencies (verify before removing):**\n${topIndirectDeps}` : ''}${topUnlisted ? `\n\n**Unlisted Dependencies:**\n${topUnlisted}` : ''}${topUnresolved ? `\n\n**Unresolved Imports:**\n${topUnresolved}` : ''}
 `;
     }
 

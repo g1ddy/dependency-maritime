@@ -88,4 +88,62 @@ describe('render-markdown-report', () => {
         expect(markdown).toContain('### ⚠️ Skipped / Unmeasured Files (1)');
         expect(markdown).toContain('- `src/stale.ts`');
     });
+
+    it('should render indirectly referenced dependencies section when present in dead-code report', () => {
+        const thresholds: AnalysisThresholds = { loc: 300, complexity: 10, fanOut: 15 };
+        const result: AnalysisResult = {
+            files: [
+                { file: 'src/a.ts', loc: 100, complexity: 5, fanIn: 1, fanOut: 2, instability: 0.67, score: 37.4, scanned: true }
+            ],
+            healthScore: 100,
+            topByScore: [
+                { file: 'src/a.ts', loc: 100, complexity: 5, fanIn: 1, fanOut: 2, instability: 0.67, score: 37.4, scanned: true }
+            ],
+            topByComplexity: [
+                { file: 'src/a.ts', loc: 100, complexity: 5, fanIn: 1, fanOut: 2, instability: 0.67, score: 37.4, scanned: true }
+            ],
+            skippedCount: 0,
+            unmeasuredFiles: []
+        };
+
+        const markdown = renderMarkdownReport(
+            result,
+            thresholds,
+            new Date('2024-01-01T00:00:00.000Z'),
+            undefined,
+            undefined,
+            undefined,
+            {
+                schemaVersion: '1.0.0',
+                analyzer: { name: 'knip', version: '6.59.0', status: 'measured', configSource: 'discovered' },
+                summary: {
+                    unusedFiles: 0,
+                    unusedExports: 0,
+                    unusedTypes: 0,
+                    unusedDependencies: 0,
+                    unlistedDependencies: 0,
+                    unresolvedImports: 0,
+                    affectedFiles: 0,
+                },
+                unusedFiles: [],
+                unusedExports: [],
+                unusedTypes: [],
+                unusedDependencies: [],
+                indirectlyReferencedDependencies: [
+                    {
+                        name: 'web-worker',
+                        packageFile: 'package.json',
+                        isDev: true,
+                        referencedBy: ['elkjs (lib/main.js)'],
+                    },
+                ],
+                unlistedDependencies: [],
+                unresolvedImports: [],
+                perFileCounts: {},
+            }
+        );
+
+        expect(markdown).toContain('**Indirectly Referenced Dependencies (verify before removing):**');
+        expect(markdown).toContain('- `web-worker` (devDependency in `package.json` — referenced by `elkjs (lib/main.js)`)');
+    });
 });
