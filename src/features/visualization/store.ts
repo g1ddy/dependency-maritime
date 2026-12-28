@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import {
   type Node,
   type Edge,
+  type Connection,
   type OnNodesChange,
   type OnEdgesChange,
   type NodeChange,
@@ -12,13 +13,18 @@ import {
 } from '@xyflow/react';
 import Graph from 'graphology';
 import { type MaritimeCruiseResult } from '../../schema/dependency-cruiser';
+import { type DeadCodeReport } from '../../schema/dead-code';
+import { type MaintainabilitySummary } from '../../schema/manifest';
+import { type NamespaceMetric } from '@/lib/maintainability';
 import { createGraphFromCruiseResult, transformToReactFlow } from './logic/transformer';
 import { FOLDER_DESCENDANTS_CACHE_KEY, createNodesById } from './logic/graph-utils';
 import { applyElkLayout } from './logic/layout-elk';
 import { type LayoutOptions } from './logic/layout';
 import { type ModuleCategory } from './logic/filters';
-import { calculateGraphMetrics, getHealthStatus } from './logic/metrics';
-import { type AppNodeData, type ComplexityMetricsMap } from './types';
+import { calculateGraphAnalysis, getHealthStatus } from './logic/metrics';
+import { ensureParentBeforeChildOrder, formatSimulationEdgeId } from './logic/simulation';
+import { generateUUID } from './logic/uuid';
+import { type AppNodeData, type ComplexityMetricsMap, type SimulationAction } from './types';
 import LayoutWorker from './logic/layout.worker?worker';
 import { type LayoutWorkerResponse } from './logic/layout.worker';
 
@@ -60,15 +66,28 @@ interface GraphState {
   activeFilters: ModuleCategory[];
   isInspectorOpen: boolean;
   rawComplexityMetrics: ComplexityMetricsMap | null;
+  rawDeadCodeReport: DeadCodeReport | null;
   viewMode: ViewMode;
   nodeSize: NodeSizeMode;
   layoutEngine: LayoutEngine;
   userSelectedLayoutEngine: LayoutEngine | null;
   isolateModule: boolean;
 
+  // Refactoring Simulation State
+  isSimulationMode: boolean;
+  baselineMaintainability: MaintainabilitySummary | null;
+  currentMaintainability: MaintainabilitySummary | null;
+  namespaces: NamespaceMetric[];
+  simulationLog: SimulationAction[];
+
   // Actions
   setInspectorOpen: (isOpen: boolean) => void;
-  setGraphData: (data: MaritimeCruiseResult, complexityMetrics?: ComplexityMetricsMap) => void;
+  setSimulationMode: (enabled: boolean) => void;
+  setGraphData: (
+    data: MaritimeCruiseResult,
+    complexityMetrics?: ComplexityMetricsMap,
+    deadCodeReport?: DeadCodeReport
+  ) => void;
   calculateMetrics: (version?: number) => void;
   layoutGraph: (direction?: 'TB' | 'LR') => Promise<void>;
   setLayoutEngine: (engine: LayoutEngine) => void;
@@ -81,6 +100,12 @@ interface GraphState {
   reset: () => void;
   resetSimulation: () => void;
   reparentNode: (nodeId: string, newParentId: string | undefined, newPosition: { x: number; y: number }) => void;
+  connectEdge: (sourceId: string, targetId: string) => void;
+  removeEdge: (edgeId: string) => void;
+  reconnectEdge: (oldEdge: Edge, newConnection: Connection) => void;
+  simulateSplitNode: (nodeId: string, parts: number, targetComplexity: number, targetLoc: number) => void;
+  simulateDeleteNode: (nodeId: string) => void;
+  undoLastSimulation: () => void;
 
   // React Flow Handlers
   onNodesChange: OnNodesChange;
@@ -236,14 +261,24 @@ export const useGraphStore = create<GraphState>()(
         activeFilters: [],
         isInspectorOpen: false,
         rawComplexityMetrics: null,
+        rawDeadCodeReport: null,
         viewMode: 'standard',
         nodeSize: 'uniform',
         layoutEngine: getDefaultLayoutEngine(),
         userSelectedLayoutEngine: null,
         isolateModule: false,
+        isSimulationMode: false,
+        baselineMaintainability: null,
+        currentMaintainability: null,
+        namespaces: [],
+        simulationLog: [],
 
         setInspectorOpen: (isOpen: boolean) => {
           set({ isInspectorOpen: isOpen });
+        },
+
+        setSimulationMode: (enabled: boolean) => {
+          set({ isSimulationMode: enabled });
         },
 
         setViewMode: (mode: ViewMode) => {
@@ -260,11 +295,20 @@ export const useGraphStore = create<GraphState>()(
           void get().layoutGraph();
         },
 
-        setGraphData: (data: MaritimeCruiseResult, complexityMetrics?: ComplexityMetricsMap) => {
+        setGraphData: (
+          data: MaritimeCruiseResult,
+          complexityMetrics?: ComplexityMetricsMap,
+          deadCodeReport?: DeadCodeReport
+        ) => {
           set((state) => ({
             loading: true,
             metricsVersion: state.metricsVersion + 1,
-            rawComplexityMetrics: complexityMetrics || null
+            rawComplexityMetrics: complexityMetrics || null,
+            rawDeadCodeReport: deadCodeReport || null,
+            baselineMaintainability: null,
+            currentMaintainability: null,
+            namespaces: [],
+            simulationLog: [],
           }));
 
           const newVersion = get().metricsVersion;
@@ -292,7 +336,7 @@ export const useGraphStore = create<GraphState>()(
 
         calculateMetrics: (version?: number) => {
           const targetVersion = version ?? get().metricsVersion;
-          const { graph, rawComplexityMetrics } = get();
+          const { graph, rawComplexityMetrics, rawDeadCodeReport } = get();
           if (!graph) return;
 
           if (get().metricsVersion !== targetVersion) return;
@@ -300,7 +344,11 @@ export const useGraphStore = create<GraphState>()(
           set({ isCalculatingMetrics: true });
 
           try {
-            const folderMetrics = calculateGraphMetrics(graph, rawComplexityMetrics);
+            const { folderMetrics, maintainability, namespaces } = calculateGraphAnalysis(
+              graph,
+              rawComplexityMetrics,
+              rawDeadCodeReport
+            );
 
             if (get().metricsVersion !== targetVersion) return;
 
@@ -335,9 +383,13 @@ export const useGraphStore = create<GraphState>()(
               return node;
             });
 
+            const existingBaseline = get().baselineMaintainability;
             set({
               nodes: updatedNodes,
-              nodesById: createNodesById(updatedNodes)
+              nodesById: createNodesById(updatedNodes),
+              baselineMaintainability: existingBaseline ?? maintainability,
+              currentMaintainability: maintainability,
+              namespaces,
             });
 
           } catch (error) {
@@ -565,28 +617,28 @@ export const useGraphStore = create<GraphState>()(
         },
 
         reparentNode: (nodeId, newParentId, newPosition) => {
-          const { nodes, graph, nodesById } = get();
+          const { nodes, graph, nodesById, simulationLog } = get();
 
           const targetNode = nodesById.get(nodeId);
           if (!targetNode) return;
 
           const label = (targetNode.data.label as string) || '';
+          const prevFullPath = ((targetNode.data as AppNodeData).fullPath || label);
           const cleanParentId = newParentId?.replace(/\/$/, '');
           const newFullPath = cleanParentId ? `${cleanParentId}/${label}` : label;
 
           if (graph && graph.hasNode(nodeId)) {
             graph.setNodeAttribute(nodeId, 'fullPath', newFullPath);
-            // Clear cached descendants map as hierarchy has changed
             graph.removeAttribute(FOLDER_DESCENDANTS_CACHE_KEY);
           }
 
-          const updatedNodes = nodes.map((n) => {
+          const mappedNodes = nodes.map((n) => {
             if (n.id === nodeId) {
               return {
                 ...n,
                 parentId: newParentId,
                 position: newPosition,
-                extent: newParentId ? undefined : undefined,
+                extent: undefined,
                 data: {
                   ...n.data,
                   fullPath: newFullPath,
@@ -596,15 +648,406 @@ export const useGraphStore = create<GraphState>()(
             return n;
           });
 
+          const orderedNodes = ensureParentBeforeChildOrder(mappedNodes);
+          const moveAction: SimulationAction = {
+            type: 'move',
+            nodeId,
+            label,
+            fromPath: prevFullPath,
+            toPath: newFullPath,
+            prevParentId: targetNode.parentId,
+            prevPosition: { ...targetNode.position },
+          };
+
           set({
             hasUnsavedChanges: true,
-            nodes: updatedNodes,
-            nodesById: createNodesById(updatedNodes)
+            nodes: orderedNodes,
+            nodesById: createNodesById(orderedNodes),
+            simulationLog: [...simulationLog, moveAction],
           });
+
+          get().calculateMetrics();
+        },
+
+        connectEdge: (sourceId, targetId) => {
+          const { graph, edges, nodesById, simulationLog } = get();
+          if (!graph || !sourceId || !targetId || sourceId === targetId) return;
+          if (!graph.hasNode(sourceId) || !graph.hasNode(targetId)) return;
+          if (graph.hasEdge(sourceId, targetId)) return;
+
+          const edgeId = formatSimulationEdgeId(sourceId, targetId);
+          graph.addEdge(sourceId, targetId, { simulated: true });
+
+          const sourceLabel = (nodesById.get(sourceId)?.data.label as string) || sourceId;
+          const targetLabel = (nodesById.get(targetId)?.data.label as string) || targetId;
+
+          const newEdge: Edge = {
+            id: edgeId,
+            source: sourceId,
+            target: targetId,
+            type: 'default',
+            animated: true,
+            style: HIGHLIGHTED_EDGE_STYLE,
+          };
+
+          set({
+            hasUnsavedChanges: true,
+            edges: [...edges, newEdge],
+            simulationLog: [
+              ...simulationLog,
+              { type: 'add-edge', edgeId, sourceId, targetId, sourceLabel, targetLabel },
+            ],
+          });
+
+          get().calculateMetrics();
+        },
+
+        removeEdge: (edgeId) => {
+          const { graph, edges, nodesById, simulationLog } = get();
+          if (!graph) return;
+
+          const targetEdge = edges.find((e) => e.id === edgeId);
+          if (!targetEdge) return;
+
+          let edgeAttributes: Record<string, unknown> = {};
+          if (graph.hasEdge(targetEdge.source, targetEdge.target)) {
+            edgeAttributes = { ...graph.getEdgeAttributes(targetEdge.source, targetEdge.target) };
+            graph.dropEdge(targetEdge.source, targetEdge.target);
+          }
+
+          const sourceLabel = (nodesById.get(targetEdge.source)?.data.label as string) || targetEdge.source;
+          const targetLabel = (nodesById.get(targetEdge.target)?.data.label as string) || targetEdge.target;
+
+          set({
+            hasUnsavedChanges: true,
+            edges: edges.filter((e) => e.id !== edgeId),
+            simulationLog: [
+              ...simulationLog,
+              {
+                type: 'remove-edge',
+                edgeId,
+                sourceId: targetEdge.source,
+                targetId: targetEdge.target,
+                sourceLabel,
+                targetLabel,
+                edgeAttributes,
+              },
+            ],
+          });
+
+          get().calculateMetrics();
+        },
+
+        reconnectEdge: (oldEdge, newConnection) => {
+          const { graph, edges, nodesById, simulationLog } = get();
+          const newSource = newConnection.source;
+          const newTarget = newConnection.target;
+          if (!graph || !newSource || !newTarget || newSource === newTarget) return;
+          if (!graph.hasNode(newSource) || !graph.hasNode(newTarget)) return;
+          if (oldEdge.source === newSource && oldEdge.target === newTarget) return;
+          if (graph.hasEdge(newSource, newTarget)) return;
+
+          let edgeAttributes: Record<string, unknown> = {};
+          if (graph.hasEdge(oldEdge.source, oldEdge.target)) {
+            edgeAttributes = { ...graph.getEdgeAttributes(oldEdge.source, oldEdge.target) };
+            graph.dropEdge(oldEdge.source, oldEdge.target);
+          }
+          graph.addEdge(newSource, newTarget, { ...edgeAttributes, simulated: true });
+
+          const newEdgeId = formatSimulationEdgeId(newSource, newTarget);
+          const oldSourceLabel = (nodesById.get(oldEdge.source)?.data.label as string) || oldEdge.source;
+          const oldTargetLabel = (nodesById.get(oldEdge.target)?.data.label as string) || oldEdge.target;
+          const newSourceLabel = (nodesById.get(newSource)?.data.label as string) || newSource;
+          const newTargetLabel = (nodesById.get(newTarget)?.data.label as string) || newTarget;
+
+          const updatedEdges = edges.map((e) =>
+            e.id === oldEdge.id
+              ? { ...e, id: newEdgeId, source: newSource, target: newTarget, animated: true }
+              : e
+          );
+
+          set({
+            hasUnsavedChanges: true,
+            edges: updatedEdges,
+            simulationLog: [
+              ...simulationLog,
+              {
+                type: 'reconnect-edge',
+                oldEdgeId: oldEdge.id,
+                newEdgeId,
+                oldSourceId: oldEdge.source,
+                oldTargetId: oldEdge.target,
+                newSourceId: newSource,
+                newTargetId: newTarget,
+                summary: `\`${oldSourceLabel} → ${oldTargetLabel}\` to \`${newSourceLabel} → ${newTargetLabel}\``,
+                edgeAttributes,
+              },
+            ],
+          });
+
+          get().calculateMetrics();
+        },
+
+        simulateSplitNode: (nodeId, parts, targetComplexity, targetLoc) => {
+          const { graph, nodes, nodesById, simulationLog } = get();
+          if (!graph || !graph.hasNode(nodeId) || parts < 2) return;
+
+          const existingNode = nodesById.get(nodeId);
+          if (!existingNode || existingNode.type === 'groupNode') return;
+
+          const prevSimulatedComplexity = graph.getNodeAttribute(nodeId, 'simulatedComplexity') as number | undefined;
+          const prevSimulatedLoc = graph.getNodeAttribute(nodeId, 'simulatedLoc') as number | undefined;
+          const fullPath = (graph.getNodeAttribute(nodeId, 'fullPath') as string) || '';
+          const label = (existingNode.data.label as string) || nodeId;
+
+          const clampedComplexity = Math.max(1, Math.round(targetComplexity));
+          const clampedLoc = Math.max(10, Math.round(targetLoc));
+
+          graph.setNodeAttribute(nodeId, 'simulatedComplexity', clampedComplexity);
+          graph.setNodeAttribute(nodeId, 'simulatedLoc', clampedLoc);
+          graph.removeAttribute(FOLDER_DESCENDANTS_CACHE_KEY);
+
+          const extMatch = /\.[^.]+$/.exec(label);
+          const ext = extMatch ? extMatch[0] : '.ts';
+          const baseName = extMatch ? label.slice(0, -ext.length) : label;
+          const dirPrefix = fullPath.includes('/') ? fullPath.slice(0, fullPath.lastIndexOf('/')) : '';
+
+          const createdNodeIds: string[] = [];
+          const addedNodes: Node[] = [];
+
+          for (let i = 1; i < parts; i++) {
+            const newId = generateUUID();
+            const splitLabel = `${baseName}.part${i + 1}${ext}`;
+            const splitPath = dirPrefix ? `${dirPrefix}/${splitLabel}` : splitLabel;
+
+            graph.addNode(newId, {
+              label: splitLabel,
+              fullPath: splitPath,
+              originalPath: splitPath,
+              simulatedComplexity: clampedComplexity,
+              simulatedLoc: clampedLoc,
+            });
+            createdNodeIds.push(newId);
+
+            addedNodes.push({
+              id: newId,
+              type: 'appNode',
+              parentId: existingNode.parentId,
+              position: {
+                x: existingNode.position.x + i * 40,
+                y: existingNode.position.y + i * 50,
+              },
+              data: {
+                label: splitLabel,
+                fullPath: splitPath,
+                originalPath: splitPath,
+              },
+            });
+          }
+
+          const nextNodes = ensureParentBeforeChildOrder([...nodes, ...addedNodes]);
+          set({
+            hasUnsavedChanges: true,
+            nodes: nextNodes,
+            nodesById: createNodesById(nextNodes),
+            simulationLog: [
+              ...simulationLog,
+              {
+                type: 'split-node',
+                nodeId,
+                label,
+                parts,
+                createdNodeIds,
+                prevSimulatedComplexity,
+                prevSimulatedLoc,
+                nextComplexity: clampedComplexity,
+                nextLoc: clampedLoc,
+              },
+            ],
+          });
+
+          get().calculateMetrics();
+        },
+
+        simulateDeleteNode: (nodeId) => {
+          const { graph, nodes, edges, nodesById, selectedNodeId, simulationLog } = get();
+          if (!graph || !graph.hasNode(nodeId)) return;
+
+          const rfNode = nodesById.get(nodeId);
+          if (!rfNode || rfNode.type === 'groupNode') return;
+
+          const nodeAttributes = { ...graph.getNodeAttributes(nodeId) };
+          const label = (rfNode.data.label as string) || nodeId;
+          const fullPath = (nodeAttributes.fullPath as string) || label;
+
+          const incidentEdges: Array<{ source: string; target: string; attributes: Record<string, unknown> }> = [];
+          graph.forEachEdge(nodeId, (_edgeKey, attrs, source, target) => {
+            incidentEdges.push({ source, target, attributes: { ...attrs } });
+          });
+
+          graph.dropNode(nodeId);
+          graph.removeAttribute(FOLDER_DESCENDANTS_CACHE_KEY);
+
+          const remainingNodes = nodes.filter((n) => n.id !== nodeId);
+          const remainingEdges = edges.filter((e) => e.source !== nodeId && e.target !== nodeId);
+
+          set({
+            hasUnsavedChanges: true,
+            nodes: remainingNodes,
+            nodesById: createNodesById(remainingNodes),
+            edges: remainingEdges,
+            selectedNodeId: selectedNodeId === nodeId ? null : selectedNodeId,
+            simulationLog: [
+              ...simulationLog,
+              {
+                type: 'delete-node',
+                nodeId,
+                label,
+                fullPath,
+                nodeAttributes,
+                reactFlowNode: rfNode,
+                incidentEdges,
+              },
+            ],
+          });
+
+          get().calculateMetrics();
+        },
+
+        undoLastSimulation: () => {
+          const { graph, nodes, edges, simulationLog } = get();
+          if (!graph || simulationLog.length === 0) return;
+
+          const last = simulationLog[simulationLog.length - 1];
+          const remainingLog = simulationLog.slice(0, -1);
+          let nextNodes = nodes;
+          let nextEdges = edges;
+
+          switch (last.type) {
+            case 'move': {
+              if (graph.hasNode(last.nodeId)) {
+                graph.setNodeAttribute(last.nodeId, 'fullPath', last.fromPath);
+                graph.removeAttribute(FOLDER_DESCENDANTS_CACHE_KEY);
+              }
+              nextNodes = ensureParentBeforeChildOrder(
+                nodes.map((n) =>
+                  n.id === last.nodeId
+                    ? { ...n, parentId: last.prevParentId, position: last.prevPosition, data: { ...n.data, fullPath: last.fromPath } }
+                    : n
+                )
+              );
+              break;
+            }
+            case 'add-edge': {
+              if (graph.hasEdge(last.sourceId, last.targetId)) {
+                graph.dropEdge(last.sourceId, last.targetId);
+              }
+              nextEdges = edges.filter((e) => e.id !== last.edgeId);
+              break;
+            }
+            case 'remove-edge': {
+              if (graph.hasNode(last.sourceId) && graph.hasNode(last.targetId) && !graph.hasEdge(last.sourceId, last.targetId)) {
+                graph.addEdge(last.sourceId, last.targetId, last.edgeAttributes);
+              }
+              nextEdges = [
+                ...edges,
+                { id: last.edgeId, source: last.sourceId, target: last.targetId, type: 'default' },
+              ];
+              break;
+            }
+            case 'reconnect-edge': {
+              if (graph.hasEdge(last.newSourceId, last.newTargetId)) {
+                graph.dropEdge(last.newSourceId, last.newTargetId);
+              }
+              if (graph.hasNode(last.oldSourceId) && graph.hasNode(last.oldTargetId) && !graph.hasEdge(last.oldSourceId, last.oldTargetId)) {
+                graph.addEdge(last.oldSourceId, last.oldTargetId, last.edgeAttributes);
+              }
+              nextEdges = edges.map((e) =>
+                e.id === last.newEdgeId
+                  ? { ...e, id: last.oldEdgeId, source: last.oldSourceId, target: last.oldTargetId, animated: false }
+                  : e
+              );
+              break;
+            }
+            case 'split-node': {
+              if (graph.hasNode(last.nodeId)) {
+                if (last.prevSimulatedComplexity === undefined) {
+                  graph.removeNodeAttribute(last.nodeId, 'simulatedComplexity');
+                } else {
+                  graph.setNodeAttribute(last.nodeId, 'simulatedComplexity', last.prevSimulatedComplexity);
+                }
+                if (last.prevSimulatedLoc === undefined) {
+                  graph.removeNodeAttribute(last.nodeId, 'simulatedLoc');
+                } else {
+                  graph.setNodeAttribute(last.nodeId, 'simulatedLoc', last.prevSimulatedLoc);
+                }
+              }
+              const createdSet = new Set(last.createdNodeIds);
+              for (const createdId of last.createdNodeIds) {
+                if (graph.hasNode(createdId)) graph.dropNode(createdId);
+              }
+              graph.removeAttribute(FOLDER_DESCENDANTS_CACHE_KEY);
+              nextNodes = nodes.filter((n) => !createdSet.has(n.id));
+              break;
+            }
+            case 'delete-node': {
+              if (!graph.hasNode(last.nodeId)) {
+                graph.addNode(last.nodeId, last.nodeAttributes);
+              }
+              const restoredEdges: Edge[] = [];
+              for (const inc of last.incidentEdges) {
+                if (graph.hasNode(inc.source) && graph.hasNode(inc.target) && !graph.hasEdge(inc.source, inc.target)) {
+                  graph.addEdge(inc.source, inc.target, inc.attributes);
+                  restoredEdges.push({
+                    id: formatSimulationEdgeId(inc.source, inc.target),
+                    source: inc.source,
+                    target: inc.target,
+                    type: 'default',
+                  });
+                }
+              }
+              graph.removeAttribute(FOLDER_DESCENDANTS_CACHE_KEY);
+              nextNodes = ensureParentBeforeChildOrder([...nodes, last.reactFlowNode]);
+              nextEdges = [...edges, ...restoredEdges];
+              break;
+            }
+          }
+
+          set({
+            nodes: nextNodes,
+            nodesById: createNodesById(nextNodes),
+            edges: nextEdges,
+            simulationLog: remainingLog,
+            hasUnsavedChanges: remainingLog.length > 0,
+          });
+
+          get().calculateMetrics();
         },
 
         reset: () => {
-          set({ nodes: [], edges: [], nodesById: new Map(), graph: null, originalGraph: null, hasUnsavedChanges: false, selectedNodeId: null, activeFilters: [], isInspectorOpen: false, rawComplexityMetrics: null, viewMode: 'standard', nodeSize: 'uniform', layoutEngine: getDefaultLayoutEngine(), userSelectedLayoutEngine: null, isolateModule: false });
+          set({
+            nodes: [],
+            edges: [],
+            nodesById: new Map(),
+            graph: null,
+            originalGraph: null,
+            hasUnsavedChanges: false,
+            selectedNodeId: null,
+            activeFilters: [],
+            isInspectorOpen: false,
+            rawComplexityMetrics: null,
+            rawDeadCodeReport: null,
+            viewMode: 'standard',
+            nodeSize: 'uniform',
+            layoutEngine: getDefaultLayoutEngine(),
+            userSelectedLayoutEngine: null,
+            isolateModule: false,
+            isSimulationMode: false,
+            baselineMaintainability: null,
+            currentMaintainability: null,
+            namespaces: [],
+            simulationLog: [],
+          });
         },
 
         resetSimulation: () => {
@@ -619,6 +1062,9 @@ export const useGraphStore = create<GraphState>()(
           set({
             ...computedState,
             graph,
+            baselineMaintainability: null,
+            currentMaintainability: null,
+            simulationLog: [],
           });
 
           // Async layout

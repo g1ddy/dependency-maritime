@@ -23,6 +23,8 @@ export interface GenericDataSourceDialogProps {
   description?: string;
   presets?: DataSourcePreset[];
   onFileSelect: (file: File) => void;
+  onFilesSelect?: (files: File[]) => void;
+  multiple?: boolean;
   accept?: string;
   uploadLabel?: string;
   uploadSublabel?: string;
@@ -37,6 +39,8 @@ export function GenericDataSourceDialog({
   description = "Choose a preset or upload your own file.",
   presets = [],
   onFileSelect,
+  onFilesSelect,
+  multiple = false,
   accept,
   uploadLabel = "Click to upload or drag and drop",
   uploadSublabel,
@@ -97,6 +101,8 @@ export function GenericDataSourceDialog({
 
           <FileUploadZone
             onFileSelect={onFileSelect}
+            onFilesSelect={onFilesSelect}
+            multiple={multiple}
             accept={accept}
             loading={uploadLoading || presets.some(p => p.loading)}
             label={uploadLabel}

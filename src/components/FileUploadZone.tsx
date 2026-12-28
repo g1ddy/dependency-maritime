@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 
 interface FileUploadZoneProps {
   onFileSelect: (file: File) => void;
+  onFilesSelect?: (files: File[]) => void;
+  multiple?: boolean;
   accept?: string;
   loading?: boolean;
   label?: string;
@@ -13,6 +15,8 @@ interface FileUploadZoneProps {
 
 export function FileUploadZone({
   onFileSelect,
+  onFilesSelect,
+  multiple = false,
   accept = ".json",
   loading = false,
   label = "Click to upload or drag and drop",
@@ -25,6 +29,15 @@ export function FileUploadZone({
 
   // Derive active state but also allow resetting via counter
   const isActuallyActive = loading ? false : dragActive;
+
+  const dispatchFiles = (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    if (onFilesSelect) {
+      onFilesSelect(Array.from(fileList));
+    } else if (fileList[0]) {
+      onFileSelect(fileList[0]);
+    }
+  };
 
   const handleDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
@@ -64,9 +77,7 @@ export function FileUploadZone({
     setDragActive(false);
 
     if (loading) return;
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      onFileSelect(e.dataTransfer.files[0]);
-    }
+    dispatchFiles(e.dataTransfer.files);
   };
 
   return (
@@ -105,9 +116,10 @@ export function FileUploadZone({
         ref={fileInputRef}
         type="file"
         accept={accept}
+        multiple={multiple}
         className="hidden"
         onChange={(e) => {
-          if (e.target.files?.[0]) onFileSelect(e.target.files[0]);
+          dispatchFiles(e.target.files);
           e.target.value = '';
         }}
       />

@@ -1,7 +1,9 @@
 import { useMemo, useCallback } from "react";
-import { X, ArrowRight, ArrowLeft, Activity, Info, Box } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
+import { X, ArrowRight, ArrowLeft, Activity, Info, Box, Scissors, Trash2 } from "lucide-react";
 import { useGraphStore } from "../store";
 import { getFolderDescendants } from "../logic/graph-utils";
+import { formatSimulationEdgeId } from "../logic/simulation";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -13,41 +15,55 @@ export function NodeInspectorPanel() {
     isInspectorOpen,
     setInspectorOpen,
     selectedNodeId,
-    nodesById,
     graph,
-    selectNode
-  } = useGraphStore();
+    selectNode,
+    isSimulationMode,
+    simulateSplitNode,
+    simulateDeleteNode,
+    removeEdge,
+    simulationLogLength,
+  } = useGraphStore(useShallow((state) => ({
+    isInspectorOpen: state.isInspectorOpen,
+    setInspectorOpen: state.setInspectorOpen,
+    selectedNodeId: state.selectedNodeId,
+    graph: state.graph,
+    selectNode: state.selectNode,
+    isSimulationMode: state.isSimulationMode,
+    simulateSplitNode: state.simulateSplitNode,
+    simulateDeleteNode: state.simulateDeleteNode,
+    removeEdge: state.removeEdge,
+    simulationLogLength: state.simulationLog.length,
+  })));
 
-  // Helper to get neighbors
+  // Targeted shallow selector for only the selected node so dragging other nodes
+  // or updating positions does not trigger re-renders of the inspector panel.
+  const selectedNode = useGraphStore(useShallow((state) => {
+    const node = state.selectedNodeId ? state.nodesById.get(state.selectedNodeId) : null;
+    if (!node) return null;
+    return {
+      id: node.id,
+      type: node.type,
+      data: node.data,
+    };
+  }));
+
   const getNeighbors = useCallback((direction: 'in' | 'out') => {
     if (!graph || !selectedNodeId) return [];
+    const nodesById = useGraphStore.getState().nodesById;
 
-    const selectedNode = nodesById.get(selectedNodeId);
-
-    // If Group Node: Aggregate dependencies from all descendants
     if (selectedNode?.type === 'groupNode') {
        const descendants = getFolderDescendants(graph, selectedNodeId);
-
        const uniqueNeighbors = new Set<string>();
 
        descendants.forEach(childId => {
           const neighbors = direction === 'in' ? graph.inNeighbors(childId) : graph.outNeighbors(childId);
           neighbors.forEach(nId => {
-             // Skip if neighbor is internal to the group
              if (nId.startsWith(selectedNodeId + '/')) return;
-
-             // Find parent folder of the neighbor to aggregate
-             // Optimization (Bolt): Replaced array allocation nId.split('/').pop().join('/')
-             // with lastIndexOf/substring to minimize GC pressure when processing large folders.
              const lastSlashIndex = nId.lastIndexOf('/');
              const parentPath = lastSlashIndex > 0 ? nId.substring(0, lastSlashIndex) : (lastSlashIndex === 0 ? '/' : '');
-
-             // If parent path is valid and not the selected node itself (circular case?), add it
-             // Also ensure we don't just add empty string for external deps
              if (parentPath && parentPath !== selectedNodeId && nodesById.has(parentPath)) {
                  uniqueNeighbors.add(parentPath);
              } else {
-                 // Fallback to file/package ID
                  uniqueNeighbors.add(nId);
              }
           });
@@ -60,7 +76,6 @@ export function NodeInspectorPanel() {
        });
     }
 
-    // Standard File Node Logic
     if (!graph.hasNode(selectedNodeId)) return [];
 
     const neighbors = direction === 'in' ? graph.inNeighbors(selectedNodeId) : graph.outNeighbors(selectedNodeId);
@@ -70,16 +85,17 @@ export function NodeInspectorPanel() {
        const label = (node?.data?.label as string) || graphLabel || id;
        return { id, label };
     });
-  }, [graph, selectedNodeId, nodesById]);
+    // Re-evaluate when simulation edits mutate graph edges
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [graph, selectedNodeId, selectedNode?.type, simulationLogLength]);
 
   const dependencies = useMemo(() => getNeighbors('out'), [getNeighbors]);
   const dependents = useMemo(() => getNeighbors('in'), [getNeighbors]);
 
-  // Find the selected node data.
-  const selectedNode = selectedNodeId ? nodesById.get(selectedNodeId) : null;
   const metrics = selectedNode ? (selectedNode.data as AppNodeData | GroupNodeData).metrics : undefined;
   const label = selectedNode ? (selectedNode.data.label as string) : '';
   const fullPath = selectedNode ? ((selectedNode.data as AppNodeData).fullPath || selectedNode.id) : '';
+  const isFileNode = Boolean(selectedNode && selectedNode.type !== 'groupNode');
 
   if (!isInspectorOpen) return null;
 
@@ -147,6 +163,38 @@ export function NodeInspectorPanel() {
               </div>
             </div>
 
+            {/* Simulation Controls */}
+            {isSimulationMode && isFileNode && (
+              <>
+                <Separator />
+                <div className="space-y-2" data-testid="simulate-refactor-section">
+                  <h4 className="text-sm font-semibold">Simulate Refactor</h4>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 text-xs"
+                      onClick={() => {
+                        const targetCx = Math.max(1, Math.ceil((metrics?.cyclomaticComplexity ?? 10) / 2));
+                        const targetLoc = Math.max(10, Math.ceil((metrics?.loc ?? 100) / 2));
+                        simulateSplitNode(selectedNode.id, 2, targetCx, targetLoc);
+                      }}
+                    >
+                      <Scissors className="h-3.5 w-3.5" /> Split (2×)
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 text-xs text-destructive hover:text-destructive"
+                      onClick={() => simulateDeleteNode(selectedNode.id)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Delete File
+                    </Button>
+                  </div>
+                </div>
+              </>
+            )}
+
             <Separator />
 
             {/* Relations */}
@@ -156,6 +204,7 @@ export function NodeInspectorPanel() {
                   items={dependencies}
                   icon={ArrowRight}
                   onSelect={selectNode}
+                  onRemoveEdge={isSimulationMode && isFileNode ? (targetId) => removeEdge(formatSimulationEdgeId(selectedNode.id, targetId)) : undefined}
                   emptyText="No dependencies"
                />
                <RelationList
@@ -207,10 +256,11 @@ interface RelationListProps {
   items: RelationItem[];
   icon: React.ElementType;
   onSelect: (id: string) => void;
+  onRemoveEdge?: (targetId: string) => void;
   emptyText: string;
 }
 
-function RelationList({ title, items, icon: Icon, onSelect, emptyText }: RelationListProps) {
+function RelationList({ title, items, icon: Icon, onSelect, onRemoveEdge, emptyText }: RelationListProps) {
   return (
     <div>
        <h4 className="text-sm font-semibold mb-2 flex items-center gap-2">
@@ -221,15 +271,26 @@ function RelationList({ title, items, icon: Icon, onSelect, emptyText }: Relatio
        ) : (
          <ul className="space-y-1">
            {items.map((item) => (
-             <li key={item.id}>
+             <li key={item.id} className="flex items-center gap-1">
                <button
-                 className="w-full text-left text-xs px-2 py-1.5 rounded-md hover:bg-muted/80 truncate transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                 className="flex-1 min-w-0 text-left text-xs px-2 py-1.5 rounded-md hover:bg-muted/80 truncate transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                  onClick={() => onSelect(item.id)}
                  title={item.id}
                >
                  <div className="h-1.5 w-1.5 rounded-full bg-blue-500 flex-shrink-0" />
                  <span className="truncate">{item.label}</span>
                </button>
+               {onRemoveEdge && (
+                 <button
+                   type="button"
+                   className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                   onClick={() => onRemoveEdge(item.id)}
+                   aria-label={`Cut dependency to ${item.label}`}
+                   title={`Cut dependency to ${item.label}`}
+                 >
+                   <X className="h-3 w-3" />
+                 </button>
+               )}
              </li>
            ))}
          </ul>

@@ -21,7 +21,8 @@ export function createGraphFromCruiseResult(data: MaritimeCruiseResult): Graph {
 
       graph.addNode(guid, {
         label: mod.source.split('/').pop(), // Simple filename as label
-        fullPath: mod.source, // Store the original path
+        fullPath: mod.source,
+        originalPath: mod.source,
         ...mod
       });
     }
@@ -42,6 +43,7 @@ export function createGraphFromCruiseResult(data: MaritimeCruiseResult): Graph {
         graph.addNode(targetId, {
            label: dep.resolved.split('/').pop(),
            fullPath: dep.resolved,
+           originalPath: dep.resolved,
            external: true,
            coreModule: dep.coreModule
         });

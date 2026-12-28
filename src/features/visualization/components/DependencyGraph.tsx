@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useCallback, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { ReactFlow, Background, Controls, MiniMap, useReactFlow, type Node } from '@xyflow/react';
+import {
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  useReactFlow,
+  type Node,
+  type Edge,
+  type Connection,
+} from '@xyflow/react';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore - CSS import might not be recognized by tsc but works in Vite
 import '@xyflow/react/dist/style.css';
@@ -8,8 +17,10 @@ import '@xyflow/react/dist/style.css';
 import { useGraphStore } from '../store';
 import graphData from '../../../../.maritime/dependency-graph.json';
 import complexityMetrics from '../../../../.maritime/complexity-metrics.json';
+import deadCodeData from '../../../../.maritime/dead-code.json';
 import { normalizeMaritimeGraph } from '@/schema/dependency-cruiser';
 import { ComplexityMetricsMapSchema } from '@/schema/complexity-metrics';
+import { DeadCodeReportSchema } from '@/schema/dead-code';
 import { AppNode } from './AppNode';
 import { GroupNode } from './GroupNode';
 import { type CustomNode, type AppNodeData } from '../types';
@@ -44,12 +55,22 @@ export function DependencyGraph() {
     setGraphData,
     selectNode,
     reparentNode,
+    isSimulationMode,
+    connectEdge,
+    removeEdge,
+    reconnectEdge,
+    graph,
   } = useGraphStore(useShallow((s) => ({
     onNodesChange: s.onNodesChange,
     onEdgesChange: s.onEdgesChange,
     setGraphData: s.setGraphData,
     selectNode: s.selectNode,
     reparentNode: s.reparentNode,
+    isSimulationMode: s.isSimulationMode,
+    connectEdge: s.connectEdge,
+    removeEdge: s.removeEdge,
+    reconnectEdge: s.reconnectEdge,
+    graph: s.graph,
   })));
 
   const { getIntersectingNodes, getInternalNode, getNode, fitView } = useReactFlow();
@@ -74,7 +95,8 @@ export function DependencyGraph() {
     const parsedData = normalizeMaritimeGraph(graphData);
     // Validate metrics data at runtime for robustness
     const parsedMetrics = ComplexityMetricsMapSchema.parse(complexityMetrics);
-    setGraphData(parsedData, parsedMetrics);
+    const parsedDeadCode = DeadCodeReportSchema.safeParse(deadCodeData);
+    setGraphData(parsedData, parsedMetrics, parsedDeadCode.success ? parsedDeadCode.data : undefined);
   }, [setGraphData]);
 
   // Re-fit view only when layout finishes, and expose readiness only after fitView completes.
@@ -228,6 +250,43 @@ export function DependencyGraph() {
     selectNode(null);
   }, [selectNode]);
 
+  const onConnect = useCallback(
+    (connection: Connection) => {
+      if (!isSimulationMode || !connection.source || !connection.target) return;
+      connectEdge(connection.source, connection.target);
+    },
+    [isSimulationMode, connectEdge]
+  );
+
+  const onReconnect = useCallback(
+    (oldEdge: Edge, newConnection: Connection) => {
+      if (!isSimulationMode) return;
+      reconnectEdge(oldEdge, newConnection);
+    },
+    [isSimulationMode, reconnectEdge]
+  );
+
+  const onEdgesDelete = useCallback(
+    (deletedEdges: Edge[]) => {
+      if (!isSimulationMode) return;
+      for (const edge of deletedEdges) {
+        removeEdge(edge.id);
+      }
+    },
+    [isSimulationMode, removeEdge]
+  );
+
+  const isValidConnection = useCallback(
+    (connection: Edge | Connection) => {
+      if (!isSimulationMode) return false;
+      const { source, target } = connection;
+      if (!source || !target || source === target) return false;
+      if (graph && graph.hasEdge(source, target)) return false;
+      return true;
+    },
+    [isSimulationMode, graph]
+  );
+
   return (
     <div
         ref={graphContainerRef}
@@ -242,6 +301,13 @@ export function DependencyGraph() {
         onNodeClick={onNodeClick}
         onPaneClick={onPaneClick}
         onNodeDragStop={onNodeDragStop}
+        onConnect={onConnect}
+        onReconnect={onReconnect}
+        onEdgesDelete={onEdgesDelete}
+        isValidConnection={isValidConnection}
+        nodesConnectable={isSimulationMode}
+        edgesReconnectable={isSimulationMode}
+        deleteKeyCode={isSimulationMode ? ['Backspace', 'Delete'] : null}
         nodeTypes={nodeTypes}
         fitView
         fitViewOptions={disableAnimations ? { duration: 0 } : undefined}
