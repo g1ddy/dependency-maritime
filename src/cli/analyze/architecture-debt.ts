@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { z } from 'zod';
 import { ValidationError } from './models';
 
-export const BaselineViolationSchema = z.object({
+const BaselineViolationSchema = z.object({
     ruleName: z.string(),
     severity: z.string().optional(),
     from: z.string(),
@@ -17,7 +17,7 @@ export const ArchitectureBaselineSchema = z.object({
     violations: z.array(BaselineViolationSchema),
 });
 
-export type BaselineViolation = z.infer<typeof BaselineViolationSchema>;
+type BaselineViolation = z.infer<typeof BaselineViolationSchema>;
 export type ArchitectureBaseline = z.infer<typeof ArchitectureBaselineSchema>;
 
 export interface ViolationInput {

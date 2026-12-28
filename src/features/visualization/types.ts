@@ -45,7 +45,7 @@ export type CustomNode = Node & {
   data: AppNodeData | GroupNodeData;
 };
 
-export interface ComplexityMetric {
+interface ComplexityMetric {
   complexity: number;
   loc: number;
   instability?: number;

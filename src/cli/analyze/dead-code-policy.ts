@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type { DeadCodeReport } from '../../schema/dead-code';
 import { ValidationError } from './models';
 
-export const DeadCodeBaselineSchema = z.object({
+const DeadCodeBaselineSchema = z.object({
     version: z.string().optional().default('1.0.0'),
     generatedAt: z.string().optional(),
     findings: z.array(z.string()),
