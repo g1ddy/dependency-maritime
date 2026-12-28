@@ -10,6 +10,9 @@
     "test-results/**",
     "tests/fixtures/**"
   ],
+  "ignoreDependencies": [
+    "web-worker"
+  ],
   "ignoreIssues": {
     "src/components/ui/**": ["exports", "types"]
   }
