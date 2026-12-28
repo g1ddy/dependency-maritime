@@ -5,7 +5,7 @@
     "instability": 0.9,
     "fanIn": 1,
     "fanOut": 9,
-    "centrality": 0.0082,
+    "centrality": 0.0083,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -15,7 +15,7 @@
     "instability": 0.83,
     "fanIn": 1,
     "fanOut": 5,
-    "centrality": 0.0075,
+    "centrality": 0.0076,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -25,7 +25,7 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
-    "centrality": 0.008,
+    "centrality": 0.0081,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -35,9 +35,7 @@
     "instability": 0,
     "fanIn": 2,
     "fanOut": 0,
-    "centrality": 0.0159,
-    "deadCodeFindings": 1,
-    "isDeadFile": false,
+    "centrality": 0.0161,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -47,9 +45,7 @@
     "instability": 0.13,
     "fanIn": 7,
     "fanOut": 1,
-    "centrality": 0.0174,
-    "deadCodeFindings": 2,
-    "isDeadFile": false,
+    "centrality": 0.0176,
     "hotspotCategory": "stability-hub",
     "scanned": true
   },
@@ -57,9 +53,9 @@
     "complexity": 1,
     "loc": 7,
     "instability": 0,
-    "fanIn": 16,
+    "fanIn": 15,
     "fanOut": 0,
-    "centrality": 0.1067,
+    "centrality": 0.1022,
     "hotspotCategory": "stability-hub",
     "scanned": true
   },
@@ -69,10 +65,8 @@
     "instability": 0.25,
     "fanIn": 3,
     "fanOut": 1,
-    "centrality": 0.0106,
-    "deadCodeFindings": 9,
-    "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "centrality": 0.0108,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/ui/sheet.tsx": {
@@ -81,10 +75,8 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
-    "centrality": 0.008,
-    "deadCodeFindings": 4,
-    "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "centrality": 0.0081,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/ui/tooltip.tsx": {
@@ -93,7 +85,7 @@
     "instability": 0.25,
     "fanIn": 3,
     "fanOut": 1,
-    "centrality": 0.01,
+    "centrality": 0.0101,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -103,7 +95,7 @@
     "instability": 0.8,
     "fanIn": 1,
     "fanOut": 4,
-    "centrality": 0.0075,
+    "centrality": 0.0076,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -113,7 +105,7 @@
     "instability": 0.67,
     "fanIn": 1,
     "fanOut": 2,
-    "centrality": 0.0083,
+    "centrality": 0.0084,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -123,7 +115,7 @@
     "instability": 0.2,
     "fanIn": 4,
     "fanOut": 1,
-    "centrality": 0.0164,
+    "centrality": 0.0166,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -133,7 +125,7 @@
     "instability": 0,
     "fanIn": 5,
     "fanOut": 0,
-    "centrality": 0.0303,
+    "centrality": 0.0306,
     "hotspotCategory": "stability-hub",
     "scanned": true
   },
@@ -143,7 +135,7 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
-    "centrality": 0.0083,
+    "centrality": 0.0084,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -153,10 +145,8 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
-    "centrality": 0.0075,
-    "deadCodeFindings": 1,
-    "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "centrality": 0.0076,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/components/DataSourceDialog.tsx": {
@@ -165,7 +155,7 @@
     "instability": 0.67,
     "fanIn": 2,
     "fanOut": 4,
-    "centrality": 0.0105,
+    "centrality": 0.0106,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -175,7 +165,7 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
-    "centrality": 0.009,
+    "centrality": 0.0091,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -185,10 +175,8 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
-    "centrality": 0.01,
-    "deadCodeFindings": 5,
-    "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "centrality": 0.0101,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/components/DataSourceDialog.tsx": {
@@ -197,7 +185,7 @@
     "instability": 0.8,
     "fanIn": 1,
     "fanOut": 4,
-    "centrality": 0.0075,
+    "centrality": 0.0076,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -207,33 +195,27 @@
     "instability": 0,
     "fanIn": 8,
     "fanOut": 0,
-    "centrality": 0.0237,
-    "deadCodeFindings": 1,
-    "isDeadFile": false,
+    "centrality": 0.024,
     "hotspotCategory": "stability-hub",
     "scanned": true
   },
   "src/schema/complexity-metrics.ts": {
     "complexity": 1,
-    "loc": 27,
+    "loc": 26,
     "instability": 0,
     "fanIn": 5,
     "fanOut": 0,
-    "centrality": 0.041,
-    "deadCodeFindings": 3,
-    "isDeadFile": false,
+    "centrality": 0.0415,
     "hotspotCategory": "stability-hub",
     "scanned": true
   },
   "src/schema/dependency-cruiser.ts": {
     "complexity": 1,
-    "loc": 105,
+    "loc": 104,
     "instability": 0,
     "fanIn": 9,
     "fanOut": 0,
-    "centrality": 0.0267,
-    "deadCodeFindings": 6,
-    "isDeadFile": false,
+    "centrality": 0.0271,
     "hotspotCategory": "stability-hub",
     "scanned": true
   },
@@ -243,7 +225,7 @@
     "instability": 0.86,
     "fanIn": 1,
     "fanOut": 6,
-    "centrality": 0.0075,
+    "centrality": 0.0076,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -253,7 +235,7 @@
     "instability": 0.59,
     "fanIn": 7,
     "fanOut": 10,
-    "centrality": 0.0155,
+    "centrality": 0.0157,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -263,9 +245,7 @@
     "instability": 0,
     "fanIn": 3,
     "fanOut": 0,
-    "centrality": 0.0111,
-    "deadCodeFindings": 1,
-    "isDeadFile": false,
+    "centrality": 0.0112,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -275,7 +255,7 @@
     "instability": 0,
     "fanIn": 2,
     "fanOut": 0,
-    "centrality": 0.0091,
+    "centrality": 0.0092,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -285,7 +265,7 @@
     "instability": 0,
     "fanIn": 3,
     "fanOut": 0,
-    "centrality": 0.027,
+    "centrality": 0.0273,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -295,7 +275,7 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
-    "centrality": 0.0139,
+    "centrality": 0.0141,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -305,7 +285,7 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
-    "centrality": 0.0082,
+    "centrality": 0.0083,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -315,10 +295,8 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
-    "centrality": 0.0082,
-    "deadCodeFindings": 2,
-    "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "centrality": 0.0083,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/features/visualization/logic/transformer.ts": {
@@ -327,7 +305,7 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
-    "centrality": 0.0082,
+    "centrality": 0.0083,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -337,7 +315,7 @@
     "instability": 0,
     "fanIn": 1,
     "fanOut": 0,
-    "centrality": 0.0091,
+    "centrality": 0.0092,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -347,7 +325,7 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
-    "centrality": 0.0078,
+    "centrality": 0.0079,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -357,7 +335,7 @@
     "instability": 0,
     "fanIn": 2,
     "fanOut": 0,
-    "centrality": 0.0112,
+    "centrality": 0.0113,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -367,7 +345,7 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
-    "centrality": 0.0078,
+    "centrality": 0.0079,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -377,7 +355,7 @@
     "instability": 0.92,
     "fanIn": 1,
     "fanOut": 11,
-    "centrality": 0.0075,
+    "centrality": 0.0076,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -387,7 +365,7 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
-    "centrality": 0.0073,
+    "centrality": 0.0074,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -397,9 +375,7 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
-    "centrality": 0.0084,
-    "deadCodeFindings": 1,
-    "isDeadFile": false,
+    "centrality": 0.0085,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -409,9 +385,7 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
-    "centrality": 0.0082,
-    "deadCodeFindings": 1,
-    "isDeadFile": false,
+    "centrality": 0.0083,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -421,9 +395,7 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
-    "centrality": 0.0084,
-    "deadCodeFindings": 1,
-    "isDeadFile": false,
+    "centrality": 0.0085,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -433,7 +405,7 @@
     "instability": 0.88,
     "fanIn": 1,
     "fanOut": 7,
-    "centrality": 0.0075,
+    "centrality": 0.0076,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -443,9 +415,7 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
-    "centrality": 0.0076,
-    "deadCodeFindings": 2,
-    "isDeadFile": false,
+    "centrality": 0.0077,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -455,7 +425,7 @@
     "instability": 0.86,
     "fanIn": 1,
     "fanOut": 6,
-    "centrality": 0.0075,
+    "centrality": 0.0076,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -465,7 +435,7 @@
     "instability": 0.33,
     "fanIn": 4,
     "fanOut": 2,
-    "centrality": 0.01,
+    "centrality": 0.0101,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -475,7 +445,7 @@
     "instability": 0.11,
     "fanIn": 16,
     "fanOut": 2,
-    "centrality": 0.0637,
+    "centrality": 0.0645,
     "hotspotCategory": "stability-hub",
     "scanned": true
   },
@@ -485,7 +455,7 @@
     "instability": 0.17,
     "fanIn": 5,
     "fanOut": 1,
-    "centrality": 0.0394,
+    "centrality": 0.0399,
     "hotspotCategory": "stability-hub",
     "scanned": true
   },
@@ -495,7 +465,7 @@
     "instability": 0,
     "fanIn": 9,
     "fanOut": 0,
-    "centrality": 0.0557,
+    "centrality": 0.0564,
     "hotspotCategory": "stability-hub",
     "scanned": true
   },
@@ -505,7 +475,7 @@
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
-    "centrality": 0.0074,
+    "centrality": 0.0075,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -515,10 +485,8 @@
     "instability": 0.2,
     "fanIn": 4,
     "fanOut": 1,
-    "centrality": 0.0135,
-    "deadCodeFindings": 2,
-    "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "centrality": 0.0137,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/impact.ts": {
@@ -527,7 +495,7 @@
     "instability": 0.5,
     "fanIn": 2,
     "fanOut": 2,
-    "centrality": 0.0095,
+    "centrality": 0.0096,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -537,7 +505,7 @@
     "instability": 0.5,
     "fanIn": 5,
     "fanOut": 5,
-    "centrality": 0.0142,
+    "centrality": 0.0143,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -547,10 +515,8 @@
     "instability": 0.33,
     "fanIn": 4,
     "fanOut": 2,
-    "centrality": 0.0101,
-    "deadCodeFindings": 1,
-    "isDeadFile": false,
-    "hotspotCategory": "deletion-candidate",
+    "centrality": 0.0102,
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/analyze/environment.ts": {
@@ -559,7 +525,7 @@
     "instability": 0.25,
     "fanIn": 3,
     "fanOut": 1,
-    "centrality": 0.0092,
+    "centrality": 0.0093,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -569,7 +535,7 @@
     "instability": 0.8,
     "fanIn": 1,
     "fanOut": 4,
-    "centrality": 0.0074,
+    "centrality": 0.0075,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -579,7 +545,7 @@
     "instability": 0.5,
     "fanIn": 2,
     "fanOut": 2,
-    "centrality": 0.0077,
+    "centrality": 0.0078,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -589,7 +555,7 @@
     "instability": 0.9,
     "fanIn": 1,
     "fanOut": 9,
-    "centrality": 0.0074,
+    "centrality": 0.0075,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -599,7 +565,7 @@
     "instability": 0.67,
     "fanIn": 2,
     "fanOut": 4,
-    "centrality": 0.0078,
+    "centrality": 0.0079,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -609,7 +575,7 @@
     "instability": 0.33,
     "fanIn": 2,
     "fanOut": 1,
-    "centrality": 0.0077,
+    "centrality": 0.0078,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -619,7 +585,7 @@
     "instability": 0.85,
     "fanIn": 2,
     "fanOut": 11,
-    "centrality": 0.0085,
+    "centrality": 0.0086,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -629,7 +595,7 @@
     "instability": 0.67,
     "fanIn": 2,
     "fanOut": 4,
-    "centrality": 0.0085,
+    "centrality": 0.0086,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -639,7 +605,7 @@
     "instability": 0.5,
     "fanIn": 2,
     "fanOut": 2,
-    "centrality": 0.0089,
+    "centrality": 0.009,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -649,7 +615,7 @@
     "instability": 0,
     "fanIn": 1,
     "fanOut": 0,
-    "centrality": 0.0105,
+    "centrality": 0.0106,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -659,7 +625,7 @@
     "instability": 0,
     "fanIn": 2,
     "fanOut": 0,
-    "centrality": 0.0089,
+    "centrality": 0.009,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -669,7 +635,7 @@
     "instability": 0.63,
     "fanIn": 3,
     "fanOut": 5,
-    "centrality": 0.0125,
+    "centrality": 0.0127,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -679,7 +645,7 @@
     "instability": 0.5,
     "fanIn": 2,
     "fanOut": 2,
-    "centrality": 0.0085,
+    "centrality": 0.0086,
     "hotspotCategory": "active-hotspot",
     "scanned": true
   },
@@ -689,7 +655,7 @@
     "instability": 1,
     "fanIn": 0,
     "fanOut": 18,
-    "centrality": 0.0067,
+    "centrality": 0.0068,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -699,7 +665,7 @@
     "instability": 1,
     "fanIn": 0,
     "fanOut": 4,
-    "centrality": 0.0067,
+    "centrality": 0.0068,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -709,18 +675,8 @@
     "instability": 0.5,
     "fanIn": 1,
     "fanOut": 1,
-    "centrality": 0.0082,
+    "centrality": 0.0083,
     "hotspotCategory": "active-hotspot",
-    "scanned": true
-  },
-  "src/components/ui/input.tsx": {
-    "complexity": 1,
-    "loc": 22,
-    "instability": 1,
-    "fanIn": 0,
-    "fanOut": 1,
-    "centrality": 0.0067,
-    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/logic/layout-elk.bench.ts": {
@@ -729,7 +685,7 @@
     "instability": 1,
     "fanIn": 0,
     "fanOut": 1,
-    "centrality": 0.0067,
+    "centrality": 0.0068,
     "hotspotCategory": "normal",
     "scanned": true
   },
@@ -739,7 +695,7 @@
     "instability": 1,
     "fanIn": 0,
     "fanOut": 4,
-    "centrality": 0.0067,
+    "centrality": 0.0068,
     "hotspotCategory": "normal",
     "scanned": true
   }

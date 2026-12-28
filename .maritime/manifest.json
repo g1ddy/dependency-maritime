@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "toolVersion": "0.1.0-beta.5",
-  "generatedAt": "2026-12-27T23:57:29.003Z",
+  "generatedAt": "2026-12-28T05:29:28.578Z",
   "sourceRoots": [
     "src"
   ],
@@ -12,9 +12,9 @@
     "deadCode": "dead-code.json"
   },
   "summary": {
-    "totalFiles": 71,
+    "totalFiles": 70,
     "healthScore": 67,
-    "scannedCount": 71,
+    "scannedCount": 70,
     "skippedCount": 0,
     "architecture": {
       "namespaces": [
@@ -34,7 +34,7 @@
         },
         {
           "folder": "src/components",
-          "moduleCount": 17,
+          "moduleCount": 16,
           "afferentCoupling": 8,
           "efferentCoupling": 1,
           "instability": 0.111
@@ -56,7 +56,7 @@
         {
           "folder": "src/lib",
           "moduleCount": 1,
-          "afferentCoupling": 16,
+          "afferentCoupling": 15,
           "efferentCoupling": 0,
           "instability": 0
         },
@@ -70,16 +70,16 @@
       ]
     },
     "maintainability": {
-      "score": 82.8,
+      "score": 85.5,
       "dimensions": {
-        "complexitySeverity": 0.318,
-        "locSeverity": 0.065,
+        "complexitySeverity": 0.323,
+        "locSeverity": 0.066,
         "couplingSeverity": 0.003,
-        "deadCodeRatio": 0.268
+        "deadCodeRatio": 0
       },
       "counts": {
-        "activeHotspots": 37,
-        "deletionCandidates": 7,
+        "activeHotspots": 44,
+        "deletionCandidates": 0,
         "stabilityHubs": 9
       }
     },
@@ -87,12 +87,12 @@
       "status": "measured",
       "analyzer": "knip",
       "version": "6.59.0",
-      "configSource": "fallback",
+      "configSource": "discovered",
       "unusedFiles": 0,
-      "unusedExports": 32,
-      "unusedTypes": 11,
-      "unusedDependencies": 3,
-      "unlistedDependencies": 2,
+      "unusedExports": 0,
+      "unusedTypes": 0,
+      "unusedDependencies": 0,
+      "unlistedDependencies": 0,
       "unresolvedImports": 0
     }
   }
