@@ -197,8 +197,8 @@ export function transformToReactFlow(
     position: { x: 0, y: 0 },
     parentId,
     data: {
-      label: attributes.label as string,
-      fullPath: attributes.fullPath as string,
+      label: attributes.label,
+      fullPath: attributes.fullPath,
       ...attributes,
     },
   });

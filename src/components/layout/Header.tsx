@@ -28,7 +28,8 @@ export function Header({
   onOpenSettings,
   currentPath = "/",
 }: HeaderProps) {
-  const appVersion = (import.meta.env.VITE_APP_VERSION as string) || "0.0.0";
+  const rawVersion: unknown = import.meta.env.VITE_APP_VERSION;
+  const appVersion = typeof rawVersion === "string" && rawVersion.length > 0 ? rawVersion : "0.0.0";
 
   return (
     <header className="h-14 border-b bg-background flex items-center justify-between px-4 z-50 relative">

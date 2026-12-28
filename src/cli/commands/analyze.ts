@@ -30,6 +30,8 @@ type AnalyzeValues = {
     baseline?: string;
     'write-baseline'?: string;
     'fail-on-new-violations'?: boolean;
+    'fail-on-stale-baseline'?: boolean;
+    'update-baseline-shrink-only'?: boolean;
     base?: string;
     'dead-code'?: boolean;
     'knip-config'?: string;
@@ -58,6 +60,8 @@ function parseAnalyzeArgs(args: string[]): AnalyzeValues | number {
                 baseline: { type: 'string' },
                 'write-baseline': { type: 'string' },
                 'fail-on-new-violations': { type: 'boolean', default: false },
+                'fail-on-stale-baseline': { type: 'boolean', default: false },
+                'update-baseline-shrink-only': { type: 'boolean', default: false },
                 base: { type: 'string' },
                 'dead-code': { type: 'boolean', default: false },
                 'knip-config': { type: 'string' },
@@ -92,6 +96,8 @@ Options:
   --baseline <file>            Path to existing architecture debt baseline JSON
   --write-baseline <file>      Establish a baseline from current architecture violations
   --fail-on-new-violations     Fail analysis if new architecture violations are introduced relative to --baseline
+  --fail-on-stale-baseline     Fail analysis if --baseline contains resolved/stale violations
+  --update-baseline-shrink-only  Remove resolved violations from --baseline without adding new ones
   --base <revision>            Calculate PR change impact surface relative to Git base revision (e.g. main)
   --dead-code                  Run Knip dead-code and dependency-hygiene analysis (.maritime/dead-code.json)
   --knip-config <file>         Optional path to repository Knip configuration
@@ -121,12 +127,20 @@ Exit Codes:
 }
 
 function validateAnalyzeMode(values: AnalyzeValues): number | undefined {
-    if (values['write-baseline'] && (values.baseline || values['fail-on-new-violations'])) {
-        console.error('Error: --write-baseline is an initialization mode and cannot be combined with --baseline or --fail-on-new-violations.');
+    if (values['write-baseline'] && (values.baseline || values['fail-on-new-violations'] || values['fail-on-stale-baseline'] || values['update-baseline-shrink-only'])) {
+        console.error('Error: --write-baseline is an initialization mode and cannot be combined with --baseline, --fail-on-new-violations, --fail-on-stale-baseline, or --update-baseline-shrink-only.');
         return 2;
     }
     if (values['fail-on-new-violations'] && !values.baseline) {
         console.error('Error: --fail-on-new-violations requires --baseline <file>.');
+        return 2;
+    }
+    if (values['fail-on-stale-baseline'] && !values.baseline) {
+        console.error('Error: --fail-on-stale-baseline requires --baseline <file>.');
+        return 2;
+    }
+    if (values['update-baseline-shrink-only'] && !values.baseline) {
+        console.error('Error: --update-baseline-shrink-only requires --baseline <file>.');
         return 2;
     }
     if (values['write-dead-code-baseline'] && (values['dead-code-baseline'] || values['fail-on-new-dead-code'])) {
@@ -238,6 +252,8 @@ export async function runAnalyzeCommand(args: string[]): Promise<number> {
             baselinePath: values.baseline,
             writeBaselinePath: values['write-baseline'],
             failOnNewViolations: values['fail-on-new-violations'],
+            failOnStaleBaseline: values['fail-on-stale-baseline'],
+            updateBaselineShrinkOnly: values['update-baseline-shrink-only'],
             baseRevision: values.base,
             workingDir
         });

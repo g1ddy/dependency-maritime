@@ -126,7 +126,7 @@ runs:
         ACTION_REF: ${{ github.action_ref }}
       run: |
         set -euo pipefail
-        FALLBACK_CLI="@dependency-maritime/cli@0.1.0-beta.4"
+        FALLBACK_CLI="@dependency-maritime/cli@0.1.0-beta.11"
         if [ -n "${INPUT_CLI_SOURCE:-}" ]; then
           CLI_SRC="$INPUT_CLI_SOURCE"
         elif [ -n "${MARITIME_CLI_TEST_SOURCE:-}" ]; then

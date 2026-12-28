@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { FileJson, Database } from 'lucide-react';
 import { normalizeMaritimeGraph, type MaritimeCruiseResult } from '@/schema/dependency-cruiser';
 import { ComplexityMetricsMapSchema } from '@/schema/complexity-metrics';
@@ -24,12 +24,11 @@ export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourc
   const [loadingSource, setLoadingSource] = useState<'sample' | 'project' | 'upload' | null>(null);
   const [error, setError] = useState<{ title: string; description: string } | null>(null);
 
-  useEffect(() => {
-    if (open) {
-      setError(null);
-      setLoadingSource(null);
-    }
-  }, [open]);
+  const handleOpenChange = (nextOpen: boolean) => {
+    setError(null);
+    setLoadingSource(null);
+    onOpenChange(nextOpen);
+  };
 
   const validateComplexity = (result: MaritimeCruiseResult): string | null => {
     if (result.modules.length > MAX_MODULES) {
@@ -122,7 +121,7 @@ export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourc
       const mod = await import('../../../../.maritime/complexity-metrics.json');
       // Handle both default export (traditional JSON module) and direct export
       const targetData = (mod && typeof mod === 'object' && 'default' in mod)
-        ? (mod as { default: unknown }).default
+        ? (mod).default
         : mod;
       const parseResult = ComplexityMetricsMapSchema.safeParse(targetData);
       if (parseResult.success) {
@@ -174,7 +173,7 @@ export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourc
   return (
     <GenericDataSourceDialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       title="Select Data Source"
       description="Choose a preset graph or upload your own dependency-cruiser JSON output."
       presets={presets}
