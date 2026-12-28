@@ -6,12 +6,12 @@
     "fanIn": 1,
     "fanOut": 9,
     "centrality": 0.0083,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/layout/Header.tsx": {
-    "complexity": 11,
-    "loc": 149,
+    "complexity": 12,
+    "loc": 150,
     "instability": 0.83,
     "fanIn": 1,
     "fanOut": 5,
@@ -26,7 +26,7 @@
     "fanIn": 1,
     "fanOut": 3,
     "centrality": 0.0081,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/theme-context.tsx": {
@@ -66,7 +66,7 @@
     "fanIn": 3,
     "fanOut": 1,
     "centrality": 0.0108,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/ui/sheet.tsx": {
@@ -76,7 +76,7 @@
     "fanIn": 1,
     "fanOut": 1,
     "centrality": 0.0081,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/ui/tooltip.tsx": {
@@ -96,7 +96,7 @@
     "fanIn": 1,
     "fanOut": 4,
     "centrality": 0.0076,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/relationships/components/RelationshipGraph.tsx": {
@@ -146,7 +146,7 @@
     "fanIn": 1,
     "fanOut": 3,
     "centrality": 0.0076,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/components/DataSourceDialog.tsx": {
@@ -176,12 +176,12 @@
     "fanIn": 2,
     "fanOut": 1,
     "centrality": 0.0101,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/components/DataSourceDialog.tsx": {
     "complexity": 6,
-    "loc": 190,
+    "loc": 189,
     "instability": 0.8,
     "fanIn": 1,
     "fanOut": 4,
@@ -220,8 +220,8 @@
     "scanned": true
   },
   "src/features/visualization/components/DependencyGraph.tsx": {
-    "complexity": 17,
-    "loc": 264,
+    "complexity": 12,
+    "loc": 261,
     "instability": 0.86,
     "fanIn": 1,
     "fanOut": 6,
@@ -276,7 +276,7 @@
     "fanIn": 2,
     "fanOut": 1,
     "centrality": 0.0141,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/logic/layout.worker.ts": {
@@ -426,7 +426,7 @@
     "fanIn": 1,
     "fanOut": 6,
     "centrality": 0.0076,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/cli/analyze/adapters.ts": {
@@ -470,8 +470,8 @@
     "scanned": true
   },
   "src/cli/analyze/architecture-analysis.ts": {
-    "complexity": 8,
-    "loc": 55,
+    "complexity": 15,
+    "loc": 76,
     "instability": 0.75,
     "fanIn": 1,
     "fanOut": 3,
@@ -500,8 +500,8 @@
     "scanned": true
   },
   "src/cli/analyze/calculate-metrics.ts": {
-    "complexity": 19,
-    "loc": 413,
+    "complexity": 20,
+    "loc": 430,
     "instability": 0.5,
     "fanIn": 5,
     "fanOut": 5,
@@ -536,7 +536,7 @@
     "fanIn": 1,
     "fanOut": 4,
     "centrality": 0.0075,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/cli/analyze/knip-adapter.ts": {
@@ -576,12 +576,12 @@
     "fanIn": 2,
     "fanOut": 1,
     "centrality": 0.0078,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/cli/commands/analyze.ts": {
-    "complexity": 23,
-    "loc": 314,
+    "complexity": 24,
+    "loc": 330,
     "instability": 0.85,
     "fanIn": 2,
     "fanOut": 11,
@@ -646,7 +646,7 @@
     "fanIn": 2,
     "fanOut": 2,
     "centrality": 0.0086,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/cli/index.ts": {
@@ -656,7 +656,7 @@
     "fanIn": 0,
     "fanOut": 18,
     "centrality": 0.0068,
-    "hotspotCategory": "normal",
+    "hotspotCategory": "active-hotspot",
     "scanned": true
   },
   "src/cli/main.ts": {
@@ -676,7 +676,7 @@
     "fanIn": 1,
     "fanOut": 1,
     "centrality": 0.0083,
-    "hotspotCategory": "active-hotspot",
+    "hotspotCategory": "normal",
     "scanned": true
   },
   "src/features/visualization/logic/layout-elk.bench.ts": {

@@ -754,7 +754,7 @@ process.exit(code);
         expect(action).toContain('validate');
         expect(action).toContain('actions/upload-artifact');
         expect(action).toContain('architecture-overview');
-        expect(action).toContain('@dependency-maritime/cli@0.1.0-beta.4');
+        expect(action).toContain('@dependency-maritime/cli@0.1.0-beta.11');
     });
 
     it('executable composite action analysis path works in a clean consumer', () => {

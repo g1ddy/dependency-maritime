@@ -121,7 +121,7 @@ export function DependencyGraph() {
   }, [loading, nodes.length, fitView, disableAnimations]);
 
   const onNodeDragStop = useCallback(
-    (_: React.MouseEvent, node: Node) => {
+    (_: React.MouseEvent | MouseEvent | TouchEvent, node: Node) => {
       // Recursive helper to get absolute position
       const getAbsolutePosition = (nodeId: string): { x: number; y: number } | undefined => {
         const internalNode = getInternalNode(nodeId);
@@ -131,23 +131,20 @@ export function DependencyGraph() {
         if (!target) return undefined;
 
         // Try direct absolute position
-        type XYFlowNodeWithComputed = Node & {
-          positionAbsolute?: { x: number; y: number };
-          computed?: { positionAbsolute?: { x: number; y: number } };
+        const readPoint = (val: unknown): { x: number; y: number } | undefined => {
+          if (val && typeof val === 'object' && 'x' in val && 'y' in val && typeof val.x === 'number' && typeof val.y === 'number') {
+            return { x: val.x, y: val.y };
+          }
+          return undefined;
+        };
+        const readAbs = (candidate: unknown): { x: number; y: number } | undefined => {
+          if (!candidate || typeof candidate !== 'object') return undefined;
+          const rec = candidate as { positionAbsolute?: unknown; computed?: { positionAbsolute?: unknown } };
+          return readPoint(rec.positionAbsolute) || readPoint(rec.computed?.positionAbsolute);
         };
 
-        const internal = internalNode as XYFlowNodeWithComputed | undefined;
-        const publicN = publicNode as XYFlowNodeWithComputed | undefined;
-
-        let absPos = internal?.positionAbsolute || publicN?.positionAbsolute || internal?.computed?.positionAbsolute;
-
-        // Ensure shape
-        const safeAbs = absPos as { x: unknown; y: unknown } | undefined;
-        if (!safeAbs || typeof safeAbs.x !== 'number' || typeof safeAbs.y !== 'number') {
-           absPos = undefined;
-        }
-
-        if (absPos) return absPos as { x: number; y: number };
+        const absPos = readAbs(internalNode) || readAbs(publicNode);
+        if (absPos) return absPos;
 
         // Fallback: Calculate recursively using parent
         if (target.parentId) {

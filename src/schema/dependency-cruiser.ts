@@ -75,7 +75,7 @@ export const CruiseResultSchema = z.object({
     totalDependenciesCruised: z.number().optional(),
     violations: z.array(ViolationSchema),
     warn: z.number(),
-    optionsUsed: z.unknown(),
+    optionsUsed: z.unknown().optional(),
   }).passthrough(),
 }).passthrough();
 

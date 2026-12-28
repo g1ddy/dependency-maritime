@@ -266,5 +266,51 @@ describe('calculate-metrics', () => {
             );
             expect(res.files[0].hotspotCategory).toBe('active-hotspot');
         });
+
+        it('keeps actively imported files with unused exports, small leaf files, and threshold-breaching entry points calibrated', () => {
+            // Actively imported complex file with unused exports is an active-hotspot, not a deletion-candidate
+            expect(classifyHotspot(
+                { file: 'src/cli/analyze/architecture-debt.ts', loc: 216, complexity: 24, fanIn: 4, fanOut: 1, instability: 0.2, score: 75.6, scanned: true, centrality: 0.0135, isDeadFile: false, deadCodeFindings: 2 },
+                thresholds,
+                0.0085
+            )).toBe('active-hotspot');
+
+            // Small low-complexity leaf component with score >= 20 from instability alone is normal
+            expect(classifyHotspot(
+                { file: 'src/components/mode-toggle.tsx', loc: 38, complexity: 1, fanIn: 1, fanOut: 3, instability: 0.75, score: 26.8, scanned: true, centrality: 0.008 },
+                thresholds,
+                0.0085
+            )).toBe('normal');
+
+            // Threshold-breaching entry point (fanIn === 0, low centrality) is still an active-hotspot
+            expect(classifyHotspot(
+                { file: 'src/cli/index.ts', loc: 121, complexity: 13, fanIn: 0, fanOut: 18, instability: 1, score: 94.1, scanned: true, centrality: 0.0067 },
+                thresholds,
+                0.0085
+            )).toBe('active-hotspot');
+        });
+
+        it('scopes deadCodeRatio to measured files and weights export/type findings below dead files', () => {
+            const files: FileMetric[] = [
+                { file: 'src/a.ts', loc: 100, complexity: 5, fanIn: 1, fanOut: 1, instability: 0.5, score: 22, scanned: true, hotspotCategory: 'normal' },
+                { file: 'src/b.ts', loc: 100, complexity: 5, fanIn: 1, fanOut: 1, instability: 0.5, score: 22, scanned: true, hotspotCategory: 'normal' },
+                { file: 'src/c.ts', loc: 100, complexity: 5, fanIn: 1, fanOut: 1, instability: 0.5, score: 22, scanned: true, hotspotCategory: 'normal' },
+                { file: 'src/d.ts', loc: 100, complexity: 5, fanIn: 1, fanOut: 1, instability: 0.5, score: 22, scanned: true, hotspotCategory: 'normal' },
+            ];
+            const dc = createEmptyDeadCodeReport({ version: '6.59.0', status: 'measured', configSource: 'fallback' });
+            dc.perFileCounts['src/a.ts'] = { unusedFile: true, unusedExports: 0, unusedTypes: 0, unlistedDependencies: 0, unresolvedImports: 0 };
+            dc.perFileCounts['src/b.ts'] = { unusedFile: false, unusedExports: 3, unusedTypes: 1, unlistedDependencies: 0, unresolvedImports: 0 };
+            dc.perFileCounts['src/c.ts'] = { unusedFile: false, unusedExports: 0, unusedTypes: 0, unlistedDependencies: 1, unresolvedImports: 0 };
+            dc.perFileCounts['tests/smoke.test.ts'] = { unusedFile: false, unusedExports: 0, unusedTypes: 0, unlistedDependencies: 1, unresolvedImports: 0 };
+            dc.summary.unusedFiles = 1;
+            dc.summary.unusedExports = 3;
+            dc.summary.unusedTypes = 1;
+            dc.summary.unlistedDependencies = 2;
+            dc.summary.affectedFiles = 4;
+
+            const summary = calculateMaintainability(files, thresholds, { deadCodeReport: dc });
+            // (1.0 for src/a.ts + 0.25 for src/b.ts + 0 for hygiene-only src/c.ts and out-of-scope test) / 4 = 0.3125 -> 0.313
+            expect(summary.dimensions.deadCodeRatio).toBe(0.313);
+        });
     });
 });

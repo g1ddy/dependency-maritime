@@ -8,6 +8,8 @@ export interface EvaluateArchitectureAnalysisOptions {
     baselinePath?: string;
     writeBaselinePath?: string;
     failOnNewViolations?: boolean;
+    failOnStaleBaseline?: boolean;
+    updateBaselineShrinkOnly?: boolean;
     baseRevision?: string;
     workingDir: string;
 }
@@ -34,6 +36,25 @@ export async function evaluateArchitectureAnalysis(
         throw new ValidationError(
             `Analysis failed because ${debtEvaluation.newViolationCount} new architecture violation(s) were introduced (--fail-on-new-violations).`
         );
+    }
+
+    if (debtEvaluation && options.failOnStaleBaseline && debtEvaluation.resolvedCount > 0) {
+        throw new ValidationError(
+            `Analysis failed because ${debtEvaluation.resolvedCount} stale baseline violation(s) are already resolved (--fail-on-stale-baseline).`
+        );
+    }
+
+    if (options.baselinePath && debtEvaluation && options.updateBaselineShrinkOnly && debtEvaluation.resolvedCount > 0) {
+        const remainingViolations: ViolationInput[] = debtEvaluation.violations
+            .filter(v => v.status === 'existing')
+            .sort((a, b) => a.ruleName.localeCompare(b.ruleName) || a.from.localeCompare(b.from) || a.to.localeCompare(b.to))
+            .map(v => ({
+                rule: { name: v.ruleName, severity: v.severity },
+                from: v.from,
+                to: v.to
+            }));
+        console.log(`   - Shrinking Architecture Debt baseline (removing ${debtEvaluation.resolvedCount} resolved violation(s)): ${options.baselinePath}`);
+        await writeBaselineFile(options.baselinePath, remainingViolations, options.workingDir);
     }
 
     if (options.writeBaselinePath) {

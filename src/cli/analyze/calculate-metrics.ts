@@ -122,10 +122,11 @@ export function classifyHotspot(
     if (file.isDeadFile) {
         return 'deletion-candidate';
     }
-    if ((file.deadCodeFindings ?? 0) > 0 && file.score >= 20) {
-        return 'deletion-candidate';
-    }
-    if ((file.score >= 20 || file.complexity > thresholds.complexity) && ((file.centrality ?? 0) >= medianCentrality || file.fanIn > 0)) {
+    const breachesThreshold =
+        file.complexity > thresholds.complexity ||
+        file.loc > thresholds.loc ||
+        file.fanOut > thresholds.fanOut;
+    if (breachesThreshold || (file.score > 50 && ((file.centrality ?? 0) >= medianCentrality || file.fanIn > 0))) {
         return 'active-hotspot';
     }
     if (file.complexity <= thresholds.complexity && file.fanIn >= 5) {
@@ -194,7 +195,23 @@ export function calculateMaintainability(
     let deadCodeRatio: number | undefined;
     if (options.deadCodeReport && options.deadCodeReport.analyzer.status === 'measured') {
         const dc = options.deadCodeReport.summary;
-        deadCodeRatio = parseFloat(Math.min(1, (dc.unusedFiles * 2 + dc.affectedFiles) / n).toFixed(3));
+        const perFile = options.deadCodeReport.perFileCounts;
+        const hasPerFileEntries = Object.keys(perFile).length > 0;
+        let weightedDeadFiles = 0;
+        if (hasPerFileEntries) {
+            for (const f of files) {
+                const entry = perFile[f.file];
+                if (!entry) continue;
+                if (entry.unusedFile) {
+                    weightedDeadFiles += 1;
+                } else if (entry.unusedExports > 0 || entry.unusedTypes > 0) {
+                    weightedDeadFiles += 0.25;
+                }
+            }
+        } else {
+            weightedDeadFiles = dc.unusedFiles;
+        }
+        deadCodeRatio = parseFloat(Math.min(1, weightedDeadFiles / n).toFixed(3));
         weightedTerms.push({ weight: 0.10, penalty: deadCodeRatio * 100 });
     }
 

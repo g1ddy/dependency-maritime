@@ -30,7 +30,7 @@ describe('DependencyGraph', () => {
         return selector(mockState);
       }
       return mockState;
-    }) as typeof storeModule.useGraphStore);
+    }));
 
     const { container } = render(
       <ReactFlowProvider>
