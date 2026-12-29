@@ -121,7 +121,7 @@ describe('DataSourceDialog', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /Project Graph/i }));
 
     await waitFor(() => {
-        expect(mockOnDataLoaded).toHaveBeenCalledWith(mockProjectData, expect.anything());
+        expect(mockOnDataLoaded).toHaveBeenCalledWith(mockProjectData, expect.anything(), expect.anything());
         expect(mockOnOpenChange).toHaveBeenCalledWith(false);
     });
   });

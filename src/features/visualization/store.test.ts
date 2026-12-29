@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useGraphStore } from './store';
-import { calculateGraphMetrics } from './logic/metrics'; // Direct import of the function to mock
+import { calculateGraphAnalysis } from './logic/metrics'; // Direct import of the function to mock
 import { normalizeMaritimeGraph } from '../../schema/dependency-cruiser';
 import { type NodeChange, type EdgeChange } from '@xyflow/react';
 
@@ -9,7 +9,7 @@ vi.mock('./logic/metrics', async () => {
   const actual = await vi.importActual<typeof import('./logic/metrics')>('./logic/metrics');
   return {
     ...actual,
-    calculateGraphMetrics: vi.fn(actual.calculateGraphMetrics),
+    calculateGraphAnalysis: vi.fn(actual.calculateGraphAnalysis),
   };
 });
 
@@ -202,7 +202,7 @@ describe('Visualization Store', () => {
       // The manual calculateMetrics(v1) aborts.
 
       // Total calls should be 1.
-      expect(calculateGraphMetrics).toHaveBeenCalledTimes(1);
+      expect(calculateGraphAnalysis).toHaveBeenCalledTimes(1);
     });
 
     it('should handle React Flow node/edge changes', () => {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FileJson, Database } from 'lucide-react';
 import { normalizeMaritimeGraph, type MaritimeCruiseResult } from '@/schema/dependency-cruiser';
 import { ComplexityMetricsMapSchema } from '@/schema/complexity-metrics';
+import { DeadCodeReportSchema, type DeadCodeReport } from '@/schema/dead-code';
 import { ZodError } from 'zod';
 import { type ComplexityMetricsMap } from '../types';
 import { GenericDataSourceDialog, type DataSourcePreset } from '@/components/DataSourceDialog';
@@ -13,12 +14,22 @@ import projectData from '../../../../.maritime/dependency-graph.json';
 interface DataSourceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onDataLoaded: (data: MaritimeCruiseResult, complexityMetrics?: ComplexityMetricsMap) => void;
+  onDataLoaded: (
+    data: MaritimeCruiseResult,
+    complexityMetrics?: ComplexityMetricsMap,
+    deadCodeReport?: DeadCodeReport
+  ) => void;
 }
 
 export const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 export const MAX_MODULES = 2500;
 export const MAX_DEPENDENCIES = 5000;
+
+function isArtifactManifestPayload(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+  const rec = value as Record<string, unknown>;
+  return typeof rec.schemaVersion === 'string' && typeof rec.artifacts === 'object' && rec.artifacts !== null;
+}
 
 export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourceDialogProps) {
   const [loadingSource, setLoadingSource] = useState<'sample' | 'project' | 'upload' | null>(null);
@@ -48,11 +59,13 @@ export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourc
     return null;
   };
 
-  const loadData = (data: unknown, sourceName: string, complexityMetrics?: ComplexityMetricsMap) => {
+  const loadData = (
+    data: unknown,
+    sourceName: string,
+    complexityMetrics?: ComplexityMetricsMap,
+    deadCodeReport?: DeadCodeReport
+  ) => {
     try {
-      // Cast the result of Zod parsing to ICruiseResult to satisfy TypeScript.
-      // We've marked optional fields in Zod to ensure validation passes,
-      // even if the output is missing some of the 'required' fields in the official interface.
       const result = normalizeMaritimeGraph(data);
 
       const complexityError = validateComplexity(result);
@@ -64,7 +77,11 @@ export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourc
         return;
       }
 
-      onDataLoaded(result, complexityMetrics);
+      if (deadCodeReport !== undefined) {
+        onDataLoaded(result, complexityMetrics, deadCodeReport);
+      } else {
+        onDataLoaded(result, complexityMetrics);
+      }
       onOpenChange(false);
       setError(null);
     } catch (err) {
@@ -83,31 +100,78 @@ export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourc
     }
   };
 
-  const handleFile = async (file: File) => {
-    if (file.size > MAX_FILE_SIZE) {
-      setError({
-        title: "File Too Large",
-        description: `The file exceeds the maximum allowed size of ${MAX_FILE_SIZE / (1024 * 1024)}MB.`
-      });
-      return;
+  const handleFiles = async (files: File[]) => {
+    if (files.length === 0) return;
+
+    for (const file of files) {
+      if (file.size > MAX_FILE_SIZE) {
+        setError({
+          title: "File Too Large",
+          description: `The file "${file.name}" exceeds the maximum allowed size of ${MAX_FILE_SIZE / (1024 * 1024)}MB.`
+        });
+        return;
+      }
     }
 
     setLoadingSource('upload');
     try {
-      const text = await file.text();
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      const json = JSON.parse(text);
-      loadData(json, file.name, undefined);
-    } catch (err) {
-       console.error("Upload error:", err);
-       let title = "Error";
-       let description = "An unexpected error occurred during upload.";
+      if (files.length === 1) {
+        const text = await files[0].text();
+        const json: unknown = JSON.parse(text);
+        loadData(json, files[0].name, undefined, undefined);
+        return;
+      }
 
-       if (err instanceof SyntaxError) {
-         title = "Invalid JSON";
-         description = "The provided file content is not valid JSON.";
-       }
-       setError({ title, description });
+      let graphPayload: unknown;
+      let graphName = 'Uploaded Bundle';
+      let complexityMetrics: ComplexityMetricsMap | undefined;
+      let deadCodeReport: DeadCodeReport | undefined;
+
+      for (const file of files) {
+        const text = await file.text();
+        const parsed: unknown = JSON.parse(text);
+
+        if (isArtifactManifestPayload(parsed)) {
+          continue;
+        }
+
+        const deadCodeResult = DeadCodeReportSchema.safeParse(parsed);
+        if (deadCodeResult.success) {
+          deadCodeReport = deadCodeResult.data;
+          continue;
+        }
+
+        if (parsed && typeof parsed === 'object' && 'modules' in parsed) {
+          graphPayload = parsed;
+          graphName = file.name;
+          continue;
+        }
+
+        const metricsResult = ComplexityMetricsMapSchema.safeParse(parsed);
+        if (metricsResult.success) {
+          complexityMetrics = metricsResult.data;
+        }
+      }
+
+      if (graphPayload === undefined) {
+        setError({
+          title: 'Missing Dependency Graph',
+          description: 'Please include a dependency-graph.json file alongside your optional complexity-metrics.json or dead-code.json files.'
+        });
+        return;
+      }
+
+      loadData(graphPayload, graphName, complexityMetrics, deadCodeReport);
+    } catch (err) {
+      console.error("Upload error:", err);
+      let title = "Error";
+      let description = "An unexpected error occurred during upload.";
+
+      if (err instanceof SyntaxError) {
+        title = "Invalid JSON";
+        description = "The provided file content is not valid JSON.";
+      }
+      setError({ title, description });
     } finally {
       setLoadingSource(null);
     }
@@ -116,10 +180,9 @@ export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourc
   const handleProjectDataLoad = async () => {
     setLoadingSource('project');
     let metrics: ComplexityMetricsMap | undefined;
+    let deadCode: DeadCodeReport | undefined;
     try {
-      // Dynamically import to prevent build failure if missing
       const mod = await import('../../../../.maritime/complexity-metrics.json');
-      // Handle both default export (traditional JSON module) and direct export
       const targetData = (mod && typeof mod === 'object' && 'default' in mod)
         ? (mod).default
         : mod;
@@ -131,19 +194,35 @@ export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourc
       console.warn("Complexity metrics not found or invalid, skipping.", e);
     }
 
+    const deadCodeLoaders = import.meta.glob<{ default?: unknown }>('../../../../.maritime/dead-code.json');
+    const deadCodeLoader = Object.values(deadCodeLoaders)[0];
+    if (deadCodeLoader) {
+      try {
+        const mod = await deadCodeLoader();
+        const targetData = (mod && typeof mod === 'object' && 'default' in mod)
+          ? mod.default
+          : mod;
+        const parseResult = DeadCodeReportSchema.safeParse(targetData);
+        if (parseResult.success) {
+          deadCode = parseResult.data;
+        }
+      } catch (e) {
+        console.warn("Dead-code report not found or invalid, skipping.", e);
+      }
+    }
+
     try {
-        loadData(projectData, "Project Graph", metrics);
+      loadData(projectData, "Project Graph", metrics, deadCode);
     } finally {
-        setLoadingSource(null);
+      setLoadingSource(null);
     }
   };
 
   const handleSampleDataLoad = async () => {
     setLoadingSource('sample');
-    // Simulate slight delay for visual consistency, as local parsing is instant
     await new Promise(resolve => setTimeout(resolve, 300));
     try {
-      loadData(sampleData, "Sample Data", undefined);
+      loadData(sampleData, "Sample Data", undefined, undefined);
     } finally {
       setLoadingSource(null);
     }
@@ -175,12 +254,14 @@ export function DataSourceDialog({ open, onOpenChange, onDataLoaded }: DataSourc
       open={open}
       onOpenChange={handleOpenChange}
       title="Select Data Source"
-      description="Choose a preset graph or upload your own dependency-cruiser JSON output."
+      description="Choose a preset graph or upload your exported .maritime/ JSON files (dependency-graph.json + optional complexity-metrics.json & dead-code.json)."
       presets={presets}
-      onFileSelect={(file) => void handleFile(file)}
+      onFileSelect={(file) => void handleFiles([file])}
+      onFilesSelect={(files) => void handleFiles(files)}
+      multiple
       accept=".json"
       uploadLabel="Click to upload or drag and drop"
-      uploadSublabel="JSON files only"
+      uploadSublabel="Single dependency-graph.json or multiple .maritime/*.json files"
       uploadLoading={loadingSource === 'upload'}
       error={error}
     />

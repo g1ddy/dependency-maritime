@@ -1,5 +1,18 @@
 import Graph from 'graphology';
 import pagerank from 'graphology-metrics/centrality/pagerank';
+import {
+  DEFAULT_ANALYSIS_THRESHOLDS,
+  calculateInstability,
+  calculateMaintainability,
+  calculateNamespaceMetrics,
+  calculateScore,
+  classifyHotspot,
+  type NamespaceEdgeModule,
+  type NamespaceMetric,
+  type ScoringFileMetric,
+} from '@/lib/maintainability';
+import { type DeadCodeReport } from '@/schema/dead-code';
+import { type MaintainabilitySummary } from '@/schema/manifest';
 import { type ComplexityMetricsMap, type GroupNodeData } from '../types';
 
 const HEALTHY_THRESHOLD = 20;
@@ -23,25 +36,33 @@ interface FolderAggregation {
   totalCompoundScore: number;
 }
 
-/**
- * Calculates graph metrics for Phase 2: The Inspector.
- * - Instability: Ce / (Ca + Ce)
- * - Centrality: PageRank
- * - Complexity: Cyclomatic Complexity & LOC (from external source)
- *
- * Returns a map of aggregated metrics for folder nodes.
- */
-export function calculateGraphMetrics(graph: Graph, complexityMetrics?: ComplexityMetricsMap | null): Record<string, GroupNodeData['metrics']> {
-  // 1. Centrality (PageRank)
-  // We run this first as it calculates for the whole graph
-  const centralities = pagerank(graph);
+export interface GraphAnalysisSummary {
+  folderMetrics: Record<string, GroupNodeData['metrics']>;
+  maintainability: MaintainabilitySummary;
+  namespaces: NamespaceMetric[];
+}
 
+function isLocalSourceFile(fullPath: string, isExternal: boolean): boolean {
+  if (isExternal || !fullPath) return false;
+  if (fullPath.startsWith('node_modules/') || fullPath.startsWith('node:')) return false;
+  const lower = fullPath.toLowerCase();
+  if (!lower.endsWith('.ts') && !lower.endsWith('.tsx')) return false;
+  if (lower.endsWith('.d.ts')) return false;
+  if (lower.includes('.test.') || lower.includes('.spec.')) return false;
+  return true;
+}
+
+export function calculateGraphAnalysis(
+  graph: Graph,
+  complexityMetrics?: ComplexityMetricsMap | null,
+  deadCodeReport?: DeadCodeReport | null
+): GraphAnalysisSummary {
+  const centralities = pagerank(graph);
   const folderAggregations = new Map<string, FolderAggregation>();
 
-  // Helper to ensure folder entry exists
-  const getFolderEntry = (path: string): FolderAggregation => {
-    if (!folderAggregations.has(path)) {
-      folderAggregations.set(path, {
+  const getFolderEntry = (folderPath: string): FolderAggregation => {
+    if (!folderAggregations.has(folderPath)) {
+      folderAggregations.set(folderPath, {
         count: 0,
         totalInstability: 0,
         totalCentrality: 0,
@@ -50,7 +71,7 @@ export function calculateGraphMetrics(graph: Graph, complexityMetrics?: Complexi
         totalCompoundScore: 0
       });
     }
-    return folderAggregations.get(path)!;
+    return folderAggregations.get(folderPath)!;
   };
 
   const accumulateMetrics = (target: FolderAggregation, source: Partial<FolderAggregation>) => {
@@ -62,50 +83,46 @@ export function calculateGraphMetrics(graph: Graph, complexityMetrics?: Complexi
     target.totalCompoundScore += source.totalCompoundScore || 0;
   };
 
-  // 2. Iterate nodes to calculate Instability and assign all metrics
+  const scoringFiles: Array<{ nodeId: string; metric: ScoringFileMetric }> = [];
+  const namespaceModules: NamespaceEdgeModule[] = [];
+  const deadCodeCounts = deadCodeReport?.analyzer.status === 'measured'
+    ? deadCodeReport.perFileCounts
+    : undefined;
+
   graph.forEachNode((nodeId) => {
-    // Fan-Out (Efferent Coupling - Ce): Dependencies (outgoing edges)
     const fanOut = graph.outDegree(nodeId);
-
-    // Fan-In (Afferent Coupling - Ca): Dependents (incoming edges)
     const fanIn = graph.inDegree(nodeId);
+    const instability = calculateInstability(fanIn, fanOut);
 
-    // Instability Calculation
-    // I = Ce / (Ca + Ce)
-    // Range: [0, 1]. 0 = Stable (many incoming), 1 = Unstable (many outgoing)
-    let instability = 0;
-    const totalCoupling = fanIn + fanOut;
+    const fullPath = (graph.getNodeAttribute(nodeId, 'fullPath') as string) || '';
+    const originalPath = (graph.getNodeAttribute(nodeId, 'originalPath') as string) || fullPath;
+    const isExternal = Boolean(graph.getNodeAttribute(nodeId, 'external'));
+    const simulatedComplexity = graph.getNodeAttribute(nodeId, 'simulatedComplexity') as number | undefined;
+    const simulatedLoc = graph.getNodeAttribute(nodeId, 'simulatedLoc') as number | undefined;
 
-    if (totalCoupling > 0) {
-      instability = fanOut / totalCoupling;
-    }
-
-    // Retrieve Complexity Data if available
-    // We use fullPath to look up metrics as nodeId is a GUID
-    const fullPath = graph.getNodeAttribute(nodeId, 'fullPath') as string;
+    const lookupEntry = complexityMetrics?.[originalPath] ?? complexityMetrics?.[fullPath];
 
     let cyclomaticComplexity: number | undefined;
     let loc: number | undefined;
+    let scanned = false;
 
-    if (complexityMetrics && fullPath && complexityMetrics[fullPath]) {
-      cyclomaticComplexity = complexityMetrics[fullPath].complexity || 0;
-      loc = complexityMetrics[fullPath].loc || 0;
+    if (simulatedComplexity !== undefined || simulatedLoc !== undefined) {
+      cyclomaticComplexity = simulatedComplexity ?? lookupEntry?.complexity ?? 0;
+      loc = simulatedLoc ?? lookupEntry?.loc ?? 0;
+      scanned = true;
+    } else if (lookupEntry) {
+      cyclomaticComplexity = lookupEntry.complexity || 0;
+      loc = lookupEntry.loc || 0;
+      scanned = lookupEntry.scanned ?? true;
     }
 
-    // Compound Score Calculation
-    // (LOC / 10) + (Complexity * 2) + (FanOut * 2) + (Instability * 20)
     const effectiveLoc = loc || 0;
     const effectiveComplexity = cyclomaticComplexity || 0;
-
-    const rawScore = (effectiveLoc / 10) + (effectiveComplexity * 2) + (fanOut * 2) + (instability * 20);
+    const rawScore = calculateScore(effectiveLoc, effectiveComplexity, fanOut, instability);
     const compoundScore = Math.round(rawScore * 10) / 10;
-
-    // Health Status
     const healthStatus = getHealthStatus(compoundScore);
-
     const centrality = centralities[nodeId] || 0;
 
-    // Prepare Metrics Object
     const metrics = {
       instability: Math.round(instability * 100) / 100,
       centrality: Math.round(centrality * 10000) / 10000,
@@ -114,17 +131,49 @@ export function calculateGraphMetrics(graph: Graph, complexityMetrics?: Complexi
       compoundScore
     };
 
-    // Update Graph Attributes
-    // We preserve existing data and merge metrics
     graph.mergeNodeAttributes(nodeId, {
       metrics,
       healthStatus
     });
 
-    // 3. Aggregate for Folders
+    if (fullPath && !isExternal && !fullPath.startsWith('node_modules/') && !fullPath.startsWith('node:')) {
+      const deps: Array<{ resolved: string }> = [];
+      graph.forEachOutNeighbor(nodeId, (targetId) => {
+        const targetPath = (graph.getNodeAttribute(targetId, 'fullPath') as string) || '';
+        if (targetPath) {
+          deps.push({ resolved: targetPath });
+        }
+      });
+      namespaceModules.push({ source: fullPath, dependencies: deps });
+    }
+
+    if (isLocalSourceFile(fullPath, isExternal)) {
+      const dcEntry = deadCodeCounts?.[originalPath] ?? deadCodeCounts?.[fullPath];
+      const deadCodeFindings = dcEntry
+        ? (dcEntry.unusedFile ? 1 : 0) + dcEntry.unusedExports + dcEntry.unusedTypes
+        : lookupEntry?.deadCodeFindings;
+      const isDeadFile = dcEntry ? dcEntry.unusedFile : lookupEntry?.isDeadFile;
+
+      scoringFiles.push({
+        nodeId,
+        metric: {
+          file: originalPath || fullPath,
+          loc: effectiveLoc,
+          complexity: effectiveComplexity,
+          fanIn,
+          fanOut,
+          instability: metrics.instability,
+          score: compoundScore,
+          scanned,
+          centrality: metrics.centrality,
+          ...(isDeadFile !== undefined ? { isDeadFile } : {}),
+          ...(deadCodeFindings !== undefined ? { deadCodeFindings } : {}),
+        },
+      });
+    }
+
     if (!fullPath) return;
 
-    // We walk up the directory tree to attribute these metrics to all ancestors.
     const normalizedPath = fullPath.endsWith('/') ? fullPath.slice(0, -1) : fullPath;
     const lastSlash = normalizedPath.lastIndexOf('/');
     const parentPath = lastSlash !== -1 ? normalizedPath.substring(0, lastSlash) : '';
@@ -142,24 +191,44 @@ export function calculateGraphMetrics(graph: Graph, complexityMetrics?: Complexi
     }
   });
 
-  // 3.5 Propagate Aggregations Up the Tree
-  // We use a snapshot of the initial aggregations (which only contain file metrics)
-  // to avoid double-counting as we walk up the tree. This is more efficient than
-  // building a full path set and sorting, as it processes each file contribution independently.
-  // Optimization: Use a Map directly to avoid intermediate array allocation
-  const snapshot = new Map<string, FolderAggregation>();
-  for (const [path, agg] of folderAggregations) {
-    snapshot.set(path, { ...agg });
+  // Classify hotspots and compute repo-level maintainability using shared domain math
+  const sortedCentralities = scoringFiles
+    .map(item => item.metric.centrality ?? 0)
+    .sort((a, b) => a - b);
+  const medianCentrality = sortedCentralities.length > 0
+    ? sortedCentralities[Math.floor(sortedCentralities.length / 2)]
+    : 0;
+
+  for (const item of scoringFiles) {
+    const category = classifyHotspot(item.metric, DEFAULT_ANALYSIS_THRESHOLDS, medianCentrality);
+    item.metric.hotspotCategory = category;
+    const existingMetrics = (graph.getNodeAttribute(item.nodeId, 'metrics') as Record<string, unknown>) || {};
+    graph.setNodeAttribute(item.nodeId, 'metrics', {
+      ...existingMetrics,
+      hotspotCategory: category,
+    });
   }
 
-  for (const [path, metrics] of snapshot) {
-    let currentPath = path;
+  const maintainability = calculateMaintainability(
+    scoringFiles.map(item => item.metric),
+    DEFAULT_ANALYSIS_THRESHOLDS,
+    deadCodeReport ? { deadCodeReport } : {}
+  );
+  const namespaces = calculateNamespaceMetrics(namespaceModules);
+
+  // Propagate folder aggregations up the directory tree
+  const snapshot = new Map<string, FolderAggregation>();
+  for (const [folderPath, agg] of folderAggregations) {
+    snapshot.set(folderPath, { ...agg });
+  }
+
+  for (const [folderPath, metrics] of snapshot) {
+    let currentPath = folderPath;
     while (true) {
       const lastSlash = currentPath.lastIndexOf('/');
       if (lastSlash === -1) break;
 
       const parentPath = currentPath.substring(0, lastSlash);
-      // Avoid creating an entry for empty string if path starts with /
       if (!parentPath) break;
 
       const parentAgg = getFolderEntry(parentPath);
@@ -169,20 +238,28 @@ export function calculateGraphMetrics(graph: Graph, complexityMetrics?: Complexi
     }
   }
 
-  // 4. Finalize Folder Metrics
   const folderMetrics: Record<string, GroupNodeData['metrics']> = {};
-
-  folderAggregations.forEach((agg, path) => {
+  folderAggregations.forEach((agg, folderPath) => {
     if (agg.count === 0) return;
-
-    folderMetrics[path] = {
+    folderMetrics[folderPath] = {
       instability: Math.round((agg.totalInstability / agg.count) * 100) / 100,
       centrality: Math.round((agg.totalCentrality / agg.count) * 10000) / 10000,
-      cyclomaticComplexity: agg.totalComplexity, // Sum
-      loc: agg.totalLoc, // Sum
-      compoundScore: Math.round((agg.totalCompoundScore / agg.count) * 10) / 10 // Avg
+      cyclomaticComplexity: agg.totalComplexity,
+      loc: agg.totalLoc,
+      compoundScore: Math.round((agg.totalCompoundScore / agg.count) * 10) / 10
     };
   });
 
-  return folderMetrics;
+  return { folderMetrics, maintainability, namespaces };
+}
+
+/**
+ * Calculates graph metrics for Phase 2: The Inspector.
+ * Returns a map of aggregated metrics for folder nodes.
+ */
+export function calculateGraphMetrics(
+  graph: Graph,
+  complexityMetrics?: ComplexityMetricsMap | null
+): Record<string, GroupNodeData['metrics']> {
+  return calculateGraphAnalysis(graph, complexityMetrics).folderMetrics;
 }

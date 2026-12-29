@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "toolVersion": "0.1.0-beta.5",
-  "generatedAt": "2026-12-28T06:06:00.429Z",
+  "generatedAt": "2026-12-28T14:23:36.699Z",
   "sourceRoots": [
     "src"
   ],
@@ -12,9 +12,9 @@
     "deadCode": "dead-code.json"
   },
   "summary": {
-    "totalFiles": 70,
-    "healthScore": 66,
-    "scannedCount": 70,
+    "totalFiles": 73,
+    "healthScore": 59,
+    "scannedCount": 73,
     "skippedCount": 0,
     "architecture": {
       "namespaces": [
@@ -27,9 +27,9 @@
         },
         {
           "folder": "src/cli",
-          "moduleCount": 22,
+          "moduleCount": 23,
           "afferentCoupling": 0,
-          "efferentCoupling": 4,
+          "efferentCoupling": 5,
           "instability": 1
         },
         {
@@ -48,37 +48,37 @@
         },
         {
           "folder": "src/features/visualization",
-          "moduleCount": 19,
+          "moduleCount": 20,
           "afferentCoupling": 1,
-          "efferentCoupling": 13,
-          "instability": 0.929
+          "efferentCoupling": 16,
+          "instability": 0.941
         },
         {
           "folder": "src/lib",
-          "moduleCount": 1,
-          "afferentCoupling": 15,
-          "efferentCoupling": 0,
-          "instability": 0
+          "moduleCount": 2,
+          "afferentCoupling": 18,
+          "efferentCoupling": 3,
+          "instability": 0.143
         },
         {
           "folder": "src/schema",
           "moduleCount": 4,
-          "afferentCoupling": 17,
+          "afferentCoupling": 21,
           "efferentCoupling": 0,
           "instability": 0
         }
       ]
     },
     "maintainability": {
-      "score": 85.4,
+      "score": 81.4,
       "dimensions": {
-        "complexitySeverity": 0.327,
-        "locSeverity": 0.067,
+        "complexitySeverity": 0.416,
+        "locSeverity": 0.085,
         "couplingSeverity": 0.003,
-        "deadCodeRatio": 0
+        "deadCodeRatio": 0.003
       },
       "counts": {
-        "activeHotspots": 32,
+        "activeHotspots": 34,
         "deletionCandidates": 0,
         "stabilityHubs": 9
       }
@@ -90,7 +90,7 @@
       "configSource": "discovered",
       "unusedFiles": 0,
       "unusedExports": 0,
-      "unusedTypes": 0,
+      "unusedTypes": 1,
       "unusedDependencies": 0,
       "unlistedDependencies": 0,
       "unresolvedImports": 0

@@ -1013,6 +1013,24 @@
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
+          "module": "@/schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "undetermined",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
           "module": "@/schema/dependency-cruiser",
           "resolved": "src/schema/dependency-cruiser.ts",
           "valid": true,
@@ -1028,12 +1046,34 @@
     {
       "source": "src/features/visualization/types.ts",
       "valid": true,
-      "dependencies": [],
+      "dependencies": [
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "undetermined",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "@/schema/complexity-metrics",
+          "resolved": "src/schema/complexity-metrics.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        }
+      ],
       "dependents": [
         "src/features/visualization/components/DataSourceDialog.tsx",
         "src/features/visualization/components/DependencyGraph.tsx",
         "src/features/visualization/store.ts",
         "src/features/visualization/logic/metrics.ts",
+        "src/features/visualization/logic/simulation.ts",
         "src/features/visualization/components/AppNode.tsx",
         "src/features/visualization/components/GroupNode.tsx",
         "src/features/visualization/components/GraphOverlay.tsx",
@@ -1047,10 +1087,33 @@
       "dependencies": [],
       "dependents": [
         "src/features/visualization/components/DataSourceDialog.tsx",
+        "src/features/visualization/types.ts",
         "src/features/visualization/components/DependencyGraph.tsx",
+        "src/lib/maintainability.ts",
         "src/cli/analyze/models.ts",
-        "src/cli/analyze/calculate-metrics.ts",
         "src/cli/validate/validate.ts"
+      ],
+      "orphan": false
+    },
+    {
+      "source": "src/schema/dead-code.ts",
+      "valid": true,
+      "dependencies": [],
+      "dependents": [
+        "src/features/visualization/components/DataSourceDialog.tsx",
+        "src/features/visualization/components/DependencyGraph.tsx",
+        "src/features/visualization/store.ts",
+        "src/schema/manifest.ts",
+        "src/features/visualization/logic/metrics.ts",
+        "src/lib/maintainability.ts",
+        "src/cli/analyze/dead-code-policy.ts",
+        "src/cli/analyze/indirect-dependencies.ts",
+        "src/cli/analyze/knip-adapter.ts",
+        "src/cli/analyze/output-manifest.ts",
+        "src/cli/analyze/render-markdown-report.ts",
+        "src/cli/commands/analyze.ts",
+        "src/cli/validate/validate.ts",
+        "src/cli/index.ts"
       ],
       "orphan": false
     },
@@ -1179,6 +1242,24 @@
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
+          "module": "@/schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "undetermined",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
           "module": "@/schema/dependency-cruiser",
           "resolved": "src/schema/dependency-cruiser.ts",
           "valid": true,
@@ -1209,8 +1290,48 @@
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
+          "module": "../../schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
           "module": "../../schema/dependency-cruiser",
           "resolved": "src/schema/dependency-cruiser.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../../schema/manifest",
+          "resolved": "src/schema/manifest.ts",
           "valid": true,
           "preCompilationOnly": true,
           "matchesDoNotFollow": false
@@ -1359,8 +1480,44 @@
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
+          "module": "./logic/simulation",
+          "resolved": "src/features/visualization/logic/simulation.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
           "module": "./logic/transformer",
           "resolved": "src/features/visualization/logic/transformer.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "./logic/uuid",
+          "resolved": "src/features/visualization/logic/uuid.ts",
           "valid": true,
           "preCompilationOnly": false,
           "matchesDoNotFollow": false
@@ -1384,6 +1541,26 @@
           "valid": true,
           "preCompilationOnly": true,
           "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "undetermined",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "@/lib/maintainability",
+          "resolved": "src/lib/maintainability.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
         }
       ],
       "dependents": [
@@ -1394,6 +1571,41 @@
         "src/features/visualization/components/GraphOverlay.tsx",
         "src/features/visualization/components/NodeInspectorPanel.tsx",
         "src/features/visualization/components/SettingsDialog.tsx"
+      ],
+      "orphan": false
+    },
+    {
+      "source": "src/schema/manifest.ts",
+      "valid": true,
+      "dependencies": [
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "./dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        }
+      ],
+      "dependents": [
+        "src/features/visualization/store.ts",
+        "src/features/visualization/logic/metrics.ts",
+        "src/lib/maintainability.ts",
+        "src/features/visualization/logic/simulation.ts",
+        "src/cli/analyze/models.ts",
+        "src/cli/analyze/output-manifest.ts",
+        "src/cli/validate/validate.ts",
+        "src/cli/index.ts"
       ],
       "orphan": false
     },
@@ -1509,10 +1721,192 @@
           "valid": true,
           "preCompilationOnly": true,
           "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "undetermined",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "@/lib/maintainability",
+          "resolved": "src/lib/maintainability.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "undetermined",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "@/schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "undetermined",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "@/schema/manifest",
+          "resolved": "src/schema/manifest.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
         }
       ],
       "dependents": [
         "src/features/visualization/store.ts"
+      ],
+      "orphan": false
+    },
+    {
+      "source": "src/lib/maintainability.ts",
+      "valid": true,
+      "dependencies": [
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../schema/complexity-metrics",
+          "resolved": "src/schema/complexity-metrics.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../schema/manifest",
+          "resolved": "src/schema/manifest.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        }
+      ],
+      "dependents": [
+        "src/features/visualization/store.ts",
+        "src/features/visualization/logic/metrics.ts",
+        "src/cli/analyze/calculate-metrics.ts"
+      ],
+      "orphan": false
+    },
+    {
+      "source": "src/features/visualization/logic/simulation.ts",
+      "valid": true,
+      "dependencies": [
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../types",
+          "resolved": "src/features/visualization/types.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "undetermined",
+            "type-only",
+            "import",
+            "pre-compilation-only"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "@/schema/manifest",
+          "resolved": "src/schema/manifest.ts",
+          "valid": true,
+          "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        }
+      ],
+      "dependents": [
+        "src/features/visualization/store.ts",
+        "src/features/visualization/components/GraphOverlay.tsx",
+        "src/features/visualization/components/NodeInspectorPanel.tsx"
       ],
       "orphan": false
     },
@@ -1587,6 +1981,7 @@
       "valid": true,
       "dependencies": [],
       "dependents": [
+        "src/features/visualization/store.ts",
         "src/features/visualization/logic/transformer.ts"
       ],
       "orphan": false
@@ -1755,6 +2150,24 @@
           "resolved": "src/features/visualization/logic/filters.ts",
           "valid": true,
           "preCompilationOnly": true,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../logic/simulation",
+          "resolved": "src/features/visualization/logic/simulation.ts",
+          "valid": true,
+          "preCompilationOnly": false,
           "matchesDoNotFollow": false
         },
         {
@@ -2078,6 +2491,24 @@
           "moduleSystem": "es6",
           "module": "../logic/graph-utils",
           "resolved": "src/features/visualization/logic/graph-utils.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../logic/simulation",
+          "resolved": "src/features/visualization/logic/simulation.ts",
           "valid": true,
           "preCompilationOnly": false,
           "matchesDoNotFollow": false
@@ -2459,55 +2890,6 @@
       "orphan": false
     },
     {
-      "source": "src/schema/manifest.ts",
-      "valid": true,
-      "dependencies": [
-        {
-          "circular": false,
-          "coreModule": false,
-          "couldNotResolve": false,
-          "dependencyTypes": [
-            "local",
-            "import"
-          ],
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "followable": true,
-          "moduleSystem": "es6",
-          "module": "./dead-code",
-          "resolved": "src/schema/dead-code.ts",
-          "valid": true,
-          "preCompilationOnly": false,
-          "matchesDoNotFollow": false
-        }
-      ],
-      "dependents": [
-        "src/cli/analyze/models.ts",
-        "src/cli/analyze/calculate-metrics.ts",
-        "src/cli/analyze/output-manifest.ts",
-        "src/cli/validate/validate.ts",
-        "src/cli/index.ts"
-      ],
-      "orphan": false
-    },
-    {
-      "source": "src/schema/dead-code.ts",
-      "valid": true,
-      "dependencies": [],
-      "dependents": [
-        "src/schema/manifest.ts",
-        "src/cli/analyze/calculate-metrics.ts",
-        "src/cli/analyze/dead-code-policy.ts",
-        "src/cli/analyze/knip-adapter.ts",
-        "src/cli/analyze/output-manifest.ts",
-        "src/cli/analyze/render-markdown-report.ts",
-        "src/cli/commands/analyze.ts",
-        "src/cli/validate/validate.ts",
-        "src/cli/index.ts"
-      ],
-      "orphan": false
-    },
-    {
       "source": "src/cli/analyze/architecture-analysis.ts",
       "valid": true,
       "dependencies": [
@@ -2596,7 +2978,6 @@
       ],
       "dependents": [
         "src/cli/analyze/architecture-analysis.ts",
-        "src/cli/analyze/calculate-metrics.ts",
         "src/cli/analyze/graph-input.ts",
         "src/cli/analyze/output-manifest.ts"
       ],
@@ -2659,78 +3040,16 @@
           "couldNotResolve": false,
           "dependencyTypes": [
             "local",
-            "type-only",
-            "import",
-            "pre-compilation-only"
+            "import"
           ],
           "dynamic": false,
           "exoticallyRequired": false,
           "followable": true,
           "moduleSystem": "es6",
-          "module": "../../schema/complexity-metrics",
-          "resolved": "src/schema/complexity-metrics.ts",
+          "module": "../../lib/maintainability",
+          "resolved": "src/lib/maintainability.ts",
           "valid": true,
-          "preCompilationOnly": true,
-          "matchesDoNotFollow": false
-        },
-        {
-          "circular": false,
-          "coreModule": false,
-          "couldNotResolve": false,
-          "dependencyTypes": [
-            "local",
-            "type-only",
-            "import",
-            "pre-compilation-only"
-          ],
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "followable": true,
-          "moduleSystem": "es6",
-          "module": "../../schema/dead-code",
-          "resolved": "src/schema/dead-code.ts",
-          "valid": true,
-          "preCompilationOnly": true,
-          "matchesDoNotFollow": false
-        },
-        {
-          "circular": false,
-          "coreModule": false,
-          "couldNotResolve": false,
-          "dependencyTypes": [
-            "local",
-            "type-only",
-            "import",
-            "pre-compilation-only"
-          ],
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "followable": true,
-          "moduleSystem": "es6",
-          "module": "../../schema/manifest",
-          "resolved": "src/schema/manifest.ts",
-          "valid": true,
-          "preCompilationOnly": true,
-          "matchesDoNotFollow": false
-        },
-        {
-          "circular": false,
-          "coreModule": false,
-          "couldNotResolve": false,
-          "dependencyTypes": [
-            "local",
-            "type-only",
-            "import",
-            "pre-compilation-only"
-          ],
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "followable": true,
-          "moduleSystem": "es6",
-          "module": "./architecture-debt",
-          "resolved": "src/cli/analyze/architecture-debt.ts",
-          "valid": true,
-          "preCompilationOnly": true,
+          "preCompilationOnly": false,
           "matchesDoNotFollow": false
         },
         {
@@ -2933,6 +3252,34 @@
       "orphan": false
     },
     {
+      "source": "src/cli/analyze/indirect-dependencies.ts",
+      "valid": true,
+      "dependencies": [
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "../../schema/dead-code",
+          "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        }
+      ],
+      "dependents": [
+        "src/cli/analyze/knip-adapter.ts"
+      ],
+      "orphan": false
+    },
+    {
       "source": "src/cli/analyze/knip-adapter.ts",
       "valid": true,
       "dependencies": [
@@ -2950,6 +3297,24 @@
           "moduleSystem": "es6",
           "module": "../../schema/dead-code",
           "resolved": "src/schema/dead-code.ts",
+          "valid": true,
+          "preCompilationOnly": false,
+          "matchesDoNotFollow": false
+        },
+        {
+          "circular": false,
+          "coreModule": false,
+          "couldNotResolve": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "followable": true,
+          "moduleSystem": "es6",
+          "module": "./indirect-dependencies",
+          "resolved": "src/cli/analyze/indirect-dependencies.ts",
           "valid": true,
           "preCompilationOnly": false,
           "matchesDoNotFollow": false
@@ -4371,8 +4736,8 @@
     "error": 0,
     "ignore": 0,
     "info": 0,
-    "totalCruised": 72,
-    "totalDependenciesCruised": 192,
+    "totalCruised": 75,
+    "totalDependenciesCruised": 209,
     "violations": [],
     "warn": 0,
     "optionsUsed": {

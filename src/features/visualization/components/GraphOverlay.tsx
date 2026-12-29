@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useShallow } from 'zustand/react/shallow'
-import { Box, Hammer, Globe, Wand2, Monitor, Cpu, PanelRight, Eye } from "lucide-react"
+import { Box, Hammer, Globe, Wand2, Monitor, Cpu, PanelRight, Eye, Undo2, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -17,6 +17,7 @@ import {
 import { useGraphStore, type ViewMode } from "../store"
 import { cn } from "@/lib/utils"
 import { type ModuleCategory } from "../logic/filters"
+import { formatRefactoringPlanMarkdown } from "../logic/simulation"
 import { type AppNodeData, type GroupNodeData } from "../types"
 
 type FilterConfig = {
@@ -52,10 +53,16 @@ export function GraphOverlay() {
     isInspectorOpen,
     viewMode,
     hasUnsavedChanges,
+    isSimulationMode,
+    baselineMaintainability,
+    currentMaintainability,
+    simulationLog,
     toggleTypeDefinitions,
     setFilter,
     setInspectorOpen,
+    setSimulationMode,
     setViewMode,
+    undoLastSimulation,
     resetSimulation,
     isolateModule,
     toggleIsolateModule
@@ -65,19 +72,38 @@ export function GraphOverlay() {
     isInspectorOpen: state.isInspectorOpen,
     viewMode: state.viewMode,
     hasUnsavedChanges: state.hasUnsavedChanges,
+    isSimulationMode: state.isSimulationMode,
+    baselineMaintainability: state.baselineMaintainability,
+    currentMaintainability: state.currentMaintainability,
+    simulationLog: state.simulationLog,
     toggleTypeDefinitions: state.toggleTypeDefinitions,
     setFilter: state.setFilter,
     setInspectorOpen: state.setInspectorOpen,
+    setSimulationMode: state.setSimulationMode,
     setViewMode: state.setViewMode,
+    undoLastSimulation: state.undoLastSimulation,
     resetSimulation: state.resetSimulation,
     isolateModule: state.isolateModule,
     toggleIsolateModule: state.toggleIsolateModule,
   })));
 
+  const handleExportPlan = () => {
+    const markdown = formatRefactoringPlanMarkdown(
+      baselineMaintainability,
+      currentMaintainability,
+      simulationLog
+    );
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'refactoring-plan.md';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   // Optimize: Select only the necessary data for the selected node to prevent re-renders
   // when other nodes (including the selected one) move during drag.
-  // We explicitly pick data fields to ensure shallow equality works if the node object
-  // reference changes but data content remains the same.
   const selectedNode = useGraphStore(useShallow((state) => {
     const node = state.selectedNodeId ? state.nodesById.get(state.selectedNodeId) : null;
     if (!node) return null;
@@ -90,8 +116,7 @@ export function GraphOverlay() {
   const { scoreDisplay, statusConfig } = useMemo(() => {
     if (!selectedNode) return { scoreDisplay: 'N/A', statusConfig: STATUS_CONFIG.default };
 
-    // Check if it's a file node or group node
-    const data = selectedNode.data as AppNodeData; // Works for GroupNodeData too as it has similar fields
+    const data = selectedNode.data as AppNodeData;
     const score = data.metrics?.compoundScore;
     const status = data.healthStatus || 'default';
     const config = STATUS_CONFIG[status] || STATUS_CONFIG.default;
@@ -101,6 +126,11 @@ export function GraphOverlay() {
       statusConfig: config
     };
   }, [selectedNode]);
+
+  const maintainabilityDelta = useMemo(() => {
+    if (!baselineMaintainability || !currentMaintainability) return 0;
+    return +(currentMaintainability.score - baselineMaintainability.score).toFixed(1);
+  }, [baselineMaintainability, currentMaintainability]);
 
   const getFilterButtonClass = (isActive: boolean) =>
     cn(
@@ -113,7 +143,7 @@ export function GraphOverlay() {
   return (
     <div className="absolute inset-0 pointer-events-none z-10 flex flex-col p-4">
       {/* Top Bar */}
-      <div className="flex justify-between items-start pointer-events-auto">
+      <div className="flex justify-between items-start pointer-events-auto gap-4">
         <div className="flex flex-col gap-4">
           {/* Filters */}
           <div className="flex gap-2">
@@ -140,7 +170,7 @@ export function GraphOverlay() {
           </div>
 
           {/* Secondary Filters */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
               {/* Type Defs Toggle */}
               <div className="flex items-center space-x-2 bg-background/50 backdrop-blur p-2 rounded-md border border-border/50 w-fit pointer-events-auto">
                  <Switch
@@ -166,19 +196,77 @@ export function GraphOverlay() {
                    </DropdownMenuRadioGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              {/* Live Maintainability Score HUD */}
+              {currentMaintainability && (
+                <div
+                  data-testid="maintainability-hud"
+                  className="flex items-center gap-3 bg-background/80 backdrop-blur px-3 py-1.5 rounded-md border border-border/60 shadow-sm text-xs"
+                >
+                  <span className="font-semibold text-foreground">
+                    Maintainability:{' '}
+                    {hasUnsavedChanges && baselineMaintainability ? (
+                      <>
+                        <span className="text-muted-foreground">{baselineMaintainability.score.toFixed(1)}</span>
+                        {' → '}
+                        <span>{currentMaintainability.score.toFixed(1)}</span>
+                        <span
+                          className={cn(
+                            "ml-1 font-bold",
+                            maintainabilityDelta > 0
+                              ? "text-green-600 dark:text-green-400"
+                              : maintainabilityDelta < 0
+                                ? "text-red-600 dark:text-red-400"
+                                : "text-muted-foreground"
+                          )}
+                        >
+                          ({maintainabilityDelta >= 0 ? '+' : ''}{maintainabilityDelta.toFixed(1)})
+                        </span>
+                      </>
+                    ) : (
+                      <span>{currentMaintainability.score.toFixed(1)}</span>
+                    )}
+                  </span>
+                  <span className="text-muted-foreground hidden sm:inline">
+                    Hotspots: <strong className="text-foreground">{currentMaintainability.counts.activeHotspots}</strong>
+                  </span>
+                </div>
+              )}
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-2 pointer-events-auto">
+        <div className="flex gap-2 pointer-events-auto flex-wrap justify-end">
           {hasUnsavedChanges && (
-            <Button
-              variant="outline"
-              className="gap-2 shadow-lg bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 hover:text-amber-800"
-              onClick={resetSimulation}
-            >
-              Reset Simulation
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 shadow-lg bg-background/80 backdrop-blur"
+                onClick={undoLastSimulation}
+                disabled={simulationLog.length === 0}
+                title="Undo last simulated change"
+              >
+                <Undo2 className="h-3.5 w-3.5" /> Undo
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 shadow-lg bg-background/80 backdrop-blur"
+                onClick={handleExportPlan}
+                title="Export simulated refactoring plan as Markdown"
+              >
+                <Download className="h-3.5 w-3.5" /> Export Plan
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 shadow-lg bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100 hover:text-amber-800"
+                onClick={resetSimulation}
+              >
+                Reset Simulation
+              </Button>
+            </>
           )}
           <Button
             variant="outline"
@@ -191,16 +279,25 @@ export function GraphOverlay() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                className="bg-blue-600/50 gap-2 shadow-lg shadow-blue-900/10 text-white/50 cursor-not-allowed hover:bg-blue-600/50"
+                className={cn(
+                  "gap-2 shadow-lg transition-colors",
+                  isSimulationMode
+                    ? "bg-amber-600 hover:bg-amber-700 text-white"
+                    : "bg-blue-600 hover:bg-blue-700 text-white"
+                )}
                 data-testid="refactor-graph-btn"
-                aria-disabled="true"
-                onClick={(e) => e.preventDefault()}
+                aria-pressed={isSimulationMode}
+                onClick={() => setSimulationMode(!isSimulationMode)}
               >
-                <Wand2 className="h-4 w-4" /> Refactor Graph
+                <Wand2 className="h-4 w-4" /> {isSimulationMode ? 'Simulating' : 'Refactor Graph'}
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Coming in Phase 3</p>
+              <p>
+                {isSimulationMode
+                  ? 'Simulation active: connect/rewire/delete edges or split modules in Inspector'
+                  : 'Enable interactive refactoring simulation'}
+              </p>
             </TooltipContent>
           </Tooltip>
         </div>
